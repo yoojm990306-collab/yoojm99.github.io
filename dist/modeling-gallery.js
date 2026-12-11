@@ -9,7 +9,6 @@ export function setupModelingGallery() {
   const description = document.querySelector("#modeling-description");
   const previous = document.querySelector("#modeling-previous");
   const next = document.querySelector("#modeling-next");
-  const position = document.querySelector("#modeling-position");
   const detail = document.querySelector("#modeling-open");
   const selectedId = new URLSearchParams(location.search).get("model");
   const requestedIndex = modelingWorks.findIndex((work) => work.id === selectedId);
@@ -65,8 +64,6 @@ export function setupModelingGallery() {
     kindLabel.textContent = translate(work.kind === "environment" ? "modelEnvironment" : "modelProp", work.kind === "environment" ? "공간" : "소품");
     nameLabel.textContent = work.title;
     description.textContent = modelingText(work);
-    position.value = String(current);
-    position.setAttribute("aria-valuetext", `${current + 1} / ${modelingWorks.length} · ${work.title}`);
     detail.href = `./model.html?work=${encodeURIComponent(work.id)}&lang=${document.documentElement.lang}`;
   }
 
@@ -79,7 +76,6 @@ export function setupModelingGallery() {
 
   previous.addEventListener("click", () => select(current - 1));
   next.addEventListener("click", () => select(current + 1));
-  position.addEventListener("input", () => select(position.valueAsNumber));
   stage.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();

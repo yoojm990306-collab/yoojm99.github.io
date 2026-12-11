@@ -7,8 +7,8 @@
     data-i18n="description" data-i18n-attribute="content">
   <meta name="theme-color" content="#0b0c0c">
   <title>Ja Min Yu — VFX Portfolio</title>
-  <link rel="stylesheet" href="./styles.css?v=modeling-gallery-v5">
-  <script type="module" src="./portfolio.js?v=modeling-gallery-v5"></script>
+  <link rel="stylesheet" href="./styles.css?v=section-spacing-v9">
+  <script type="module" src="./portfolio.js?v=modeling-gallery-v6"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -121,24 +121,27 @@
 
     <section class="discipline modeling-section" id="modeling" aria-labelledby="modeling-title">
       <header class="shell modeling-intro">
-        <p class="eyebrow" lang="en">3D Modeling / Selected Works</p>
-        <h2 id="modeling-title" data-i18n="modeling">모델링</h2>
-        <p data-i18n="modelGalleryIntro">사물과 공간을 넘겨 보며 각 작품을 살펴보세요.</p>
+        <p class="eyebrow" lang="en">3D Modeling</p>
+        <h2 id="modeling-title" lang="en">The Collection</h2>
+        <p lang="en">Modeling · Texturing · Lighting</p>
       </header>
       <div class="modeling-stage" id="modeling-stage" role="group" aria-roledescription="carousel"
-        aria-label="모델링 작품 갤러리" data-i18n="modelGallery" data-i18n-attribute="aria-label"></div>
+        aria-label="모델링 작품 갤러리" data-i18n="modelGallery" data-i18n-attribute="aria-label">
+        <button class="modeling-arrow modeling-arrow-prev" id="modeling-previous" type="button"
+          aria-label="이전 작품" data-i18n="modelPrevious" data-i18n-attribute="aria-label">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+        </button>
+        <button class="modeling-arrow modeling-arrow-next" id="modeling-next" type="button"
+          aria-label="다음 작품" data-i18n="modelNext" data-i18n-attribute="aria-label">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+        </button>
+      </div>
       <div class="shell modeling-console">
         <div class="modeling-selection" aria-live="polite" aria-atomic="true">
           <p class="modeling-count"><span id="modeling-index">03</span> <span>/ 24</span></p>
           <p class="eyebrow" id="modeling-kind" lang="en">Environment</p>
           <h3 id="modeling-name" lang="en">Tricycle</h3>
           <p id="modeling-description">네온 골목의 낡은 삼륜차를 모델링하고 장면으로 구성했습니다.</p>
-        </div>
-        <div class="modeling-navigation">
-          <button id="modeling-previous" type="button" data-i18n="modelPrevious">이전</button>
-          <input id="modeling-position" type="range" min="0" max="23" value="2" step="1"
-            aria-label="모델링 작품 선택" data-i18n="modelPosition" data-i18n-attribute="aria-label">
-          <button id="modeling-next" type="button" data-i18n="modelNext">다음</button>
         </div>
         <a class="modeling-open" id="modeling-open" href="./model.html?work=tricycle&amp;lang=ko">
           <span lang="en">PROJECT FILE</span><strong data-i18n="modelOpen">작품 상세 보기</strong>
