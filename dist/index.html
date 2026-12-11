@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="유자민의 VFX 컴포지팅, 3D 모델링, 영화미술 포트폴리오"
+    data-i18n="description" data-i18n-attribute="content">
+  <meta name="theme-color" content="#0b0c0c">
+  <title>Ja Min Yu — VFX Portfolio</title>
+  <link rel="stylesheet" href="./styles.css?v=modeling-gallery-v5">
+  <script type="module" src="./portfolio.js?v=modeling-gallery-v5"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
+  <header class="site-header over-hero">
+    <div class="header-inner shell">
+      <nav class="section-nav" aria-label="주 메뉴" data-i18n="navigation" data-i18n-attribute="aria-label">
+        <a href="#about" class="identity" aria-label="Ja Min Yu 소개"
+          data-i18n="aboutLink" data-i18n-attribute="aria-label"><span lang="en">JA MIN YU</span></a>
+        <div class="section-links" lang="en">
+          <a href="#compositing">Compositing</a>
+          <a href="#modeling">Modeling</a>
+          <a href="#film-art">Etc</a>
+        </div>
+      </nav>
+      <div class="language-control">
+        <select id="site-language" aria-label="사이트 언어" data-i18n="language" data-i18n-attribute="aria-label">
+          <option value="ko" lang="ko">한국어</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="showcase">
+      <section class="hero" id="showreel" aria-labelledby="hero-title">
+        <video class="hero-media" id="hero-preview" muted playsinline loop preload="none"
+          poster="./assets/reel-2026-v02/opening.webp" aria-hidden="true"></video>
+        <div class="hero-caption shell">
+          <h1 id="hero-title" lang="en">Cinematic VFX Compositor &amp; Visual Storyteller</h1>
+          <p data-i18n="heroIntro">실사 VFX, 3D 모델링, 영화미술을 탐구하는 컴포지터 유자민의 개인 포트폴리오입니다.</p>
+        </div>
+        <button class="hero-surface" type="button" data-showreel aria-label="전체 쇼릴 재생, 1분 17초"
+          data-i18n="playFullReel" data-i18n-attribute="aria-label"></button>
+      </section>
+      <div class="screening-console shell" id="compositing">
+        <div class="preview-controls" role="group" aria-label="오프닝 미리보기" data-i18n="preview" data-i18n-attribute="aria-label" hidden>
+          <span id="preview-elapsed" class="preview-clock" aria-hidden="true">00:00</span>
+          <input id="preview-seek" class="preview-seek" type="range" min="0" max="1" step="0.01" value="0"
+            aria-label="미리보기 재생 위치" data-i18n="previewPosition" data-i18n-attribute="aria-label"
+            aria-describedby="preview-keyboard" disabled>
+          <span id="preview-duration" class="preview-clock" aria-hidden="true">00:00</span>
+          <span id="preview-keyboard" data-i18n="previewKeyboard" hidden>스페이스 키로 미리보기를 재생하거나 일시정지할 수 있습니다.</span>
+        </div>
+        <div class="projects" role="group" aria-label="컴포지팅 작품 선택" data-i18n="projectPicker" data-i18n-attribute="aria-label">
+          <button class="project-card" type="button" data-project="hangar" data-preview-frame="0" aria-pressed="true" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">01.</span>
+            <span class="project-title" lang="en">3D Matte Painting</span>
+            <img src="./assets/reel-2026-v02/hangar.webp" alt="" width="1120" height="560">
+          </button>
+          <button class="project-card" type="button" data-project="laundromat" data-preview-frame="84" aria-pressed="false" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">02.</span>
+            <span class="project-title" lang="en">3D Matte Painting 2</span>
+            <img src="./assets/reel-2026-v02/laundromat.webp" alt="" width="1120" height="630">
+          </button>
+          <button class="project-card" type="button" data-project="cleanup" data-preview-frame="168" aria-pressed="false" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">03.</span>
+            <span class="project-title" lang="en">Removing</span>
+            <img src="./assets/reel-2026-v02/cleanup.webp" alt="" width="1120" height="560">
+          </button>
+          <button class="project-card" type="button" data-project="de-aging" data-preview-frame="252" aria-pressed="false" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">04.</span>
+            <span class="project-title" lang="en">De-aging</span>
+            <img src="./assets/reel-2026-v02/de-aging.webp" alt="" width="1120" height="560">
+          </button>
+          <button class="project-card" type="button" data-project="roto" data-preview-frame="336" aria-pressed="false" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">05.</span>
+            <span class="project-title" lang="en">Rotoscoping</span>
+            <img src="./assets/reel-2026-v02/roto.webp" alt="" width="1120" height="560">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="discipline shell compositing-detail" aria-labelledby="work-name">
+      <div class="selected-work" id="selected-work" aria-labelledby="work-name" tabindex="-1">
+        <header class="work-header">
+          <div class="work-intro">
+            <p class="eyebrow" id="work-category" lang="en">Compositing</p>
+            <h2 id="work-name" lang="en">3D Matte Painting</h2>
+            <p id="work-summary">3D로 제작한 격납고에 인물과 유리 반사를 합성해 하나의 장면으로 완성했습니다.</p>
+          </div>
+          <dl class="work-meta">
+            <div><dt data-i18n="period">기간</dt><dd id="work-period">2026.04.15 ~ 2026.10.02</dd></div>
+            <div><dt data-i18n="projectType">구분</dt><dd data-i18n="personalWork">개인작업</dd></div>
+            <div><dt data-i18n="toolsLabel">도구</dt><dd id="work-tools">Maya · Substance Painter · V-Ray · Nuke · Higgsfield</dd></div>
+          </dl>
+        </header>
+        <div class="work-media">
+          <div class="video-frame">
+            <video id="inline-video" controls playsinline preload="metadata" aria-labelledby="work-name"
+              src="./assets/reel-2026-v02/hangar.mp4?v=full-breakdown" poster="./assets/reel-2026-v02/hangar.webp"></video>
+            <button class="video-play-overlay" type="button" data-play-surface aria-label="영상 재생"
+              data-i18n="playVideo" data-i18n-attribute="aria-label" hidden>
+              <span class="play-button-disc" aria-hidden="true"><span class="play-icon"></span></span>
+            </button>
+          </div>
+          <div class="inline-comparison" id="inline-comparison" aria-label="합성 전후 비교"
+            data-i18n="compare" data-i18n-attribute="aria-label" hidden></div>
+        </div>
+        <div class="work-actions">
+          <a class="process-link" id="process-link" href="./process.html?project=hangar&amp;lang=ko">
+            <span class="process-link-kicker" lang="en">BEHIND THE SHOT</span>
+            <span class="process-link-title" data-i18n="viewProcess">제작과정 보기</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="discipline modeling-section" id="modeling" aria-labelledby="modeling-title">
+      <header class="shell modeling-intro">
+        <p class="eyebrow" lang="en">3D Modeling / Selected Works</p>
+        <h2 id="modeling-title" data-i18n="modeling">모델링</h2>
+        <p data-i18n="modelGalleryIntro">사물과 공간을 넘겨 보며 각 작품을 살펴보세요.</p>
+      </header>
+      <div class="modeling-stage" id="modeling-stage" role="group" aria-roledescription="carousel"
+        aria-label="모델링 작품 갤러리" data-i18n="modelGallery" data-i18n-attribute="aria-label"></div>
+      <div class="shell modeling-console">
+        <div class="modeling-selection" aria-live="polite" aria-atomic="true">
+          <p class="modeling-count"><span id="modeling-index">03</span> <span>/ 24</span></p>
+          <p class="eyebrow" id="modeling-kind" lang="en">Environment</p>
+          <h3 id="modeling-name" lang="en">Tricycle</h3>
+          <p id="modeling-description">네온 골목의 낡은 삼륜차를 모델링하고 장면으로 구성했습니다.</p>
+        </div>
+        <div class="modeling-navigation">
+          <button id="modeling-previous" type="button" data-i18n="modelPrevious">이전</button>
+          <input id="modeling-position" type="range" min="0" max="23" value="2" step="1"
+            aria-label="모델링 작품 선택" data-i18n="modelPosition" data-i18n-attribute="aria-label">
+          <button id="modeling-next" type="button" data-i18n="modelNext">다음</button>
+        </div>
+        <a class="modeling-open" id="modeling-open" href="./model.html?work=tricycle&amp;lang=ko">
+          <span lang="en">PROJECT FILE</span><strong data-i18n="modelOpen">작품 상세 보기</strong>
+        </a>
+      </div>
+    </section>
+
+    <section class="discipline shell" id="film-art" aria-labelledby="film-art-title">
+      <header class="section-header">
+        <p class="eyebrow" lang="en">Film Art Department</p>
+        <h2 id="film-art-title" data-i18n="filmArt">영화미술</h2>
+      </header>
+      <div class="film-list">
+        <article class="film-entry">
+          <header>
+            <p class="project-category" data-i18n="shortFilm">단편영화</p>
+            <h3 lang="ko">우리가 살아가는 법</h3>
+          </header>
+          <p><strong data-i18n="artDirector">미술감독</strong> <span data-i18n="directionNotes">로케이션 드로잉과 세트 연출</span></p>
+        </article>
+        <article class="film-entry">
+          <header>
+            <p class="project-category" data-i18n="shortFilm">단편영화</p>
+            <h3 lang="ko">공백</h3>
+          </header>
+          <p><strong data-i18n="artDepartment">미술팀</strong> <span data-i18n="artNotes">단편영화 미술 작업 참여</span></p>
+        </article>
+        <article class="film-entry">
+          <header>
+            <p class="project-category" data-i18n="graduationShow">졸업전시</p>
+            <h3 data-i18n="papaTitle">PaPA 포트폴리오</h3>
+          </header>
+          <p><strong data-i18n="academyProject">아카데미 작업</strong> <span data-i18n="papaNotes">세트 디자인, 콘셉트 아트, 그래픽 디자인</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about shell" id="about" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow" data-i18n="about">About</p>
+        <h2 id="about-title">Ja Min Yu</h2>
+        <p class="about-role" data-i18n="aboutRole">유자민 · VFX 컴포지터</p>
+      </div>
+      <div class="about-text">
+        <p data-i18n="aboutText">Nuke를 중심으로 실사 VFX 합성 작업을 합니다. 영화와 드라마 미술팀에서 쌓은 경험을 바탕으로 조명, 재질, 공간의 깊이를 살피며 CG와 실사 소스가 한 장면 안에서 자연스럽게 어우러지도록 작업합니다.</p>
+        <p class="work-tools">Nuke · Maya · Substance 3D Painter</p>
+      </div>
+    </section>
+
+    <section class="contact shell" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" data-i18n="contact">Contact</h2>
+      <a href="mailto:yoojm990306@gmail.com">yoojm990306@gmail.com</a>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <span>© 2026 Ja Min Yu</span>
+    <a href="#top" data-i18n="backToTop">맨 위로</a>
+  </footer>
+
+  <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-inner">
+      <header class="viewer-header">
+        <div>
+          <p id="viewer-category" class="eyebrow"></p>
+          <h2 id="viewer-title"></h2>
+        </div>
+        <form method="dialog">
+          <button class="close-button" value="close" aria-label="닫기" data-i18n="close" data-i18n-attribute="aria-label"><span aria-hidden="true">×</span></button>
+        </form>
+      </header>
+      <div class="viewer-toolbar">
+        <button id="comparison-toggle" class="viewer-control" type="button" aria-controls="dialog-comparison">합성 전후 비교</button>
+        <label id="comparison-shot-picker" class="comparison-shot-picker" hidden>
+          <span data-i18n="pickShot">비교할 컷</span>
+          <select id="comparison-shot"></select>
+        </label>
+      </div>
+      <div class="video-frame">
+        <video id="viewer-video" controls playsinline preload="metadata" aria-labelledby="viewer-title"></video>
+        <button class="video-play-overlay" type="button" data-play-surface aria-label="영상 재생"
+          data-i18n="playVideo" data-i18n-attribute="aria-label" hidden>
+          <span class="play-button-disc" aria-hidden="true"><span class="play-icon"></span></span>
+        </button>
+      </div>
+      <div id="dialog-comparison" aria-label="합성 전후 비교" data-i18n="compare" data-i18n-attribute="aria-label" hidden></div>
+      <div id="viewer-details" class="viewer-details" hidden>
+        <p id="viewer-summary"></p>
+        <h3 data-i18n="breakdown">작업 과정</h3>
+        <ul id="viewer-steps"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="comparison-template">
+    <div class="comparison-stage">
+      <canvas aria-hidden="true"></canvas>
+      <video class="comparison-source" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+      <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
+      <input class="comparison-wipe" type="range" min="0" max="100" value="50" aria-label="원본과 합성 결과의 경계선"
+        data-i18n="comparisonDivider" data-i18n-attribute="aria-label">
+      <button class="viewer-control comparison-play" type="button" aria-label="재생" disabled>
+        <span class="play-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="comparison-transport">
+      <input class="comparison-time" type="range" min="0" max="1" step="0.001" value="0" aria-label="비교 영상 재생 위치"
+        data-i18n="comparisonPosition" data-i18n-attribute="aria-label" disabled>
+      <span class="comparison-clock">0.00 / 0.00</span>
+    </div>
+    <p class="comparison-help" data-i18n="comparisonHelp">왼쪽은 원본, 오른쪽은 합성 결과예요. 재생 중에도 세로 바를 움직일 수 있어요.</p>
+    <p class="comparison-error" role="status" data-i18n="comparisonError" hidden>비교 영상을 불러오지 못했어요.</p>
+  </template>
+  <div class="viewfinder-focus" aria-hidden="true">
+    <span class="viewfinder-box"><span></span><span></span><span></span><span></span></span>
+    <span class="play-button-disc viewfinder-play"><span class="play-icon"></span></span>
+    <span class="viewfinder-circle"></span>
+  </div>
+</body>
+</html>
