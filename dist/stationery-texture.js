@@ -1,4 +1,4 @@
-import { SRGBColorSpace, TextureLoader } from "./assets/modeling/three-viewer.min.js?v=2";
+import { SRGBColorSpace, TextureLoader } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
 
 const atlasFamilies = new Map([
   ["BG", "bg"],

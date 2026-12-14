@@ -19,6 +19,11 @@ const translations = {
     personalWork: "Personal project",
     toolsLabel: "Tools",
     viewProcess: "View the process",
+    toolExampleAlt: "The Nuke node graph and the Selective Precomp settings window",
+    viewToolDetails: "View features",
+    downloadToolScript: "Download script",
+    toolDemo: "Tool demo",
+    toolSteps: "How to use it",
     backToProject: "Back to project",
     processTitle: "Making process",
     processIntro: "A closer look at how the shot was built, step by step.",
@@ -68,6 +73,7 @@ const translations = {
     aboutRole: "VFX Compositor",
     aboutText: "I composite live-action VFX primarily in Nuke. Drawing on my experience in film and television art departments, I pay close attention to lighting, materials, and depth so that CG and live-action footage feel like part of the same shot.",
     contact: "Contact",
+    contactIntro: "For project inquiries, collaborations, or questions about my work, feel free to get in touch by email.",
     backToTop: "Back to top",
     close: "Close",
     pickShot: "Select a shot",
@@ -82,7 +88,7 @@ const translations = {
     backToReel: "Back to the showreel",
     seconds: " s",
     hangar: {
-      summary: "I composited performers and glass reflections into a 3D hangar to complete the scene.",
+      summary: "I composited researchers and window reflections into a 3D hangar.",
       steps: [
         "Projected the rendered image onto geometry and animated the camera.",
         "Adjusted brightness and color independently using the diffuse, specular, and reflection passes.",
@@ -90,7 +96,7 @@ const translations = {
       ]
     },
     laundromat: {
-      summary: "I composited a performer into a 3D laundromat and adjusted the lighting to evoke the moment the power goes out.",
+      summary: "I composited a performer into a 3D laundromat and crafted the lighting for a power cut.",
       steps: [
         "Combined render passes to build the laundromat interior and the metallic finish of the machines.",
         "Keyed the performer and matched their color and lighting to the environment.",
@@ -98,7 +104,7 @@ const translations = {
       ]
     },
     cleanup: {
-      summary: "I repaired damage to the wall and replaced the noticeboard and posters, blending them naturally into the shot.",
+      summary: "I cleaned up the wall, restored the original noticeboard, and replaced the poster.",
       steps: [
         "Tracked the noticeboard and wall to match the restored elements to the camera movement.",
         "Composited the new posters and rotoscoped the person and papers where they crossed the cleanup area.",
@@ -106,7 +112,7 @@ const translations = {
       ]
     },
     "de-aging": {
-      summary: "I adjusted wrinkles, skin tone, and contours on the face and neck to create a de-aging effect.",
+      summary: "I retouched wrinkles, skin tone, and contours on the face and neck.",
       steps: [
         "Retouched the skin on the neck and evened out the facial skin tone.",
         "Softened wrinkles and refined facial detail.",
@@ -114,11 +120,48 @@ const translations = {
       ]
     },
     roto: {
-      summary: "I traced the person and surrounding elements frame by frame to create mattes for compositing.",
+      summary: "I isolated the performer and preserved fine hair detail for a background replacement.",
       steps: [
         "Adjusted roto splines to follow the movement of the face, hands, and clothing.",
         "Overlaid the splines on the source to check that they followed the subject’s outline.",
         "Composited the isolated subject onto the replacement background."
+      ]
+    },
+    "selective-precomp": {
+      summary: "I built this tool with the Nuke Python API to solve a problem with standard Precomp creation. It adds Input nodes only at the nodes and ports I specify.",
+      features: [
+        "Create Input nodes only at registered ports",
+        "Preserve internal connections and node layout",
+        "Check for missing external connections and duplicate ports",
+        "Choose the active output and set up EXR renders"
+      ],
+      caseStudy: {
+        background: {
+          title: "Why I built it",
+          description: "When I group nodes into a Nuke Precomp, unused ports can become Input nodes and show up on the Precomp in the main graph. I wanted to decide exactly which ports would accept an external connection.",
+          caption: "The test shot combines researchers keyed with Roto and Keylight with a hangar plate using Transform and Merge."
+        },
+        inputs: {
+          title: "Register the nodes and ports",
+          description: "The tool captures the scope of the precomp first. Register a node, port number, and input name, and the tool creates an Input at that exact location. It checks for duplicate ports and rejects registrations that would overwrite internal connections.",
+          caption: "Registering port 1 on Keylight2 as an external input in the test shot."
+        },
+        layout: {
+          title: "Preserve connections and layout",
+          description: "The tool copies the selection into a temporary group and restores the internal wires and node positions. It stops if an external connection is missing from the input list. After reloading the exported .nk file, it checks the Input count and node layout.",
+          caption: "The exported script adds the registered Input while preserving the original keying graph layout."
+        },
+        output: {
+          title: "Choose an output and render EXR",
+          description: "Each registered output gets an EXR Write node. The Precomp in the main script can select the active output and reconnect downstream nodes to it. Once rendered, the Precomp reads the cached EXR sequence.",
+          caption: "In the main graph, the cached Precomp feeds the Transform and final Merge."
+        }
+      },
+      steps: [
+        "Select the nodes to include in the precomp, then run Selective Precomp.",
+        "Use Add selected Input to specify the node and port, and Add selected Output to register an output node.",
+        "Set the script and EXR paths, choose how to handle the original nodes, then click Create Precomp.",
+        "Render the active output, enable Read file on the Precomp, and check the result in the final composite."
       ]
     }
   },
@@ -142,6 +185,11 @@ const translations = {
     personalWork: "個人制作",
     toolsLabel: "ツール",
     viewProcess: "制作過程を見る",
+    toolExampleAlt: "NukeのノードグラフとSelective Precompの設定ウィンドウ",
+    viewToolDetails: "機能を見る",
+    downloadToolScript: "スクリプトをダウンロード",
+    toolDemo: "動作デモ",
+    toolSteps: "使い方",
     backToProject: "作品に戻る",
     processTitle: "制作過程",
     processIntro: "ショットが完成するまでの工程を紹介します。",
@@ -191,6 +239,7 @@ const translations = {
     aboutRole: "ユ・ジャミン · VFXコンポジター",
     aboutText: "Nukeを中心に実写VFXのコンポジットに取り組んでいます。映画やドラマの美術部での経験を生かし、光や質感、空間の奥行きに気を配りながら、CGと実写素材を一つの画の中で自然になじませることを大切にしています。",
     contact: "お問い合わせ",
+    contactIntro: "制作のご相談やポートフォリオについてのご質問は、メールでお気軽にご連絡ください。",
     backToTop: "ページ上部へ",
     close: "閉じる",
     pickShot: "比較するカット",
@@ -205,7 +254,7 @@ const translations = {
     backToReel: "ショーリールに戻る",
     seconds: "秒",
     hangar: {
-      summary: "3Dで制作した格納庫に人物とガラスの反射を合成し、一つのシーンに仕上げました。",
+      summary: "3Dの格納庫に研究員と観察窓の反射を合成しました。",
       steps: [
         "レンダー画像をジオメトリにプロジェクションし、カメラに動きを付けました。",
         "Diffuse、Specular、Reflectionの各パスを使い、要素ごとに明るさと色を調整しました。",
@@ -213,7 +262,7 @@ const translations = {
       ]
     },
     laundromat: {
-      summary: "3Dのコインランドリーに人物を合成し、照明を調整して停電の瞬間の空気感を表現しました。",
+      summary: "3Dのコインランドリーに人物を合成し、停電の瞬間を照明で演出しました。",
       steps: [
         "レンダーパスを合成し、コインランドリーの背景と洗濯機の金属の質感を作りました。",
         "人物をキーイングし、色とライティングを周囲の空間に合わせました。",
@@ -221,7 +270,7 @@ const translations = {
       ]
     },
     cleanup: {
-      summary: "壁の損傷部分を修復し、掲示板とポスターを差し替えて自然になじませました。",
+      summary: "壁を修復し、元の掲示板を合成し直してポスターを差し替えました。",
       steps: [
         "掲示板と壁をトラッキングし、復元した壁と掲示板をカメラの動きに合わせました。",
         "新しいポスターを合成し、クリーンアップ部分に重なる人物と紙をロトで復元しました。",
@@ -229,7 +278,7 @@ const translations = {
       ]
     },
     "de-aging": {
-      summary: "顔と首のしわ、肌のトーン、輪郭を調整してディエイジングを行いました。",
+      summary: "顔と首のしわ、肌のトーン、輪郭を補正しました。",
       steps: [
         "首の肌と顔の肌トーンを補正しました。",
         "顔のしわを目立たなくし、肌のディテールを整えました。",
@@ -237,11 +286,48 @@ const translations = {
       ]
     },
     roto: {
-      summary: "人物と周囲の要素の輪郭をフレームごとに分離し、合成用のマットを制作しました。",
+      summary: "人物の輪郭と細い毛を切り分け、新しい背景に合成しました。",
       steps: [
         "顔、手、衣装の動きに合わせてロトのスプラインを調整しました。",
         "元の映像にスプラインを重ね、人物の輪郭に沿っているか確認しました。",
         "切り抜いた人物を差し替えた背景に合成しました。"
+      ]
+    },
+    "selective-precomp": {
+      summary: "標準のPrecomp作成時に不要なInputノードが増える課題に対し、指定したノードとポートにだけInputを作成するツールをNuke Python APIで制作しました。",
+      features: [
+        "指定したポートにだけInputを作成",
+        "内部の接続とノードの配置を維持",
+        "外部接続の登録漏れとポートの重複を確認",
+        "使用する出力の選択とEXRレンダー設定"
+      ],
+      caseStudy: {
+        background: {
+          title: "制作のきっかけ",
+          description: "Nukeで複数のノードをPrecompにまとめると、未接続のポートにもInputノードが作成され、メインのノードグラフに使わない入力まで表示されることがあります。外部素材をつなぐポートだけを自分で指定できるように設計しました。",
+          caption: "検証に使った格納庫のショット。RotoとKeylightで人物を切り抜き、TransformとMergeで背景に合成しました。"
+        },
+        inputs: {
+          title: "入力ノードとポートを指定",
+          description: "最初にプリコンプの対象範囲を確定します。その範囲内でノード、ポート番号、入力名を登録すると、指定箇所にだけInputが作成されます。ポートの重複や内部接続を上書きする設定は、生成前に検出します。",
+          caption: "検証ショットでKeylight2のポート1を外部入力として登録した画面。"
+        },
+        layout: {
+          title: "接続とノードの配置を維持",
+          description: "選択範囲を一時グループに複製し、内部の接続とノードの位置を復元します。必要な外部接続が入力リストに未登録の場合は、生成を中断して知らせます。書き出した.nkを読み込み直し、Inputの数と配置も確認します。",
+          caption: "書き出したスクリプト。登録したInputを追加し、元のキーイングツリーの配置を維持しています。"
+        },
+        output: {
+          title: "出力の選択とEXRレンダー",
+          description: "登録した出力ごとにEXR用のWriteノードを作成します。メインスクリプトのPrecompで使用する出力を選択し、後続ノードの接続を引き継げます。レンダー後はPrecompがキャッシュ済みのEXR連番を読み込みます。",
+          caption: "メインのノードグラフで、レンダー済みのPrecompがTransformと最終Mergeにつながっています。"
+        }
+      },
+      steps: [
+        "プリコンプに含めるノードを選択し、Selective Precompを実行します。",
+        "Add selected Inputで接続先のノードとポートを指定し、Add selected Outputで出力ノードを登録します。",
+        "スクリプトとEXRの保存先、元のノードの扱いを設定し、Create Precompを押します。",
+        "選択した出力をレンダリングし、PrecompのRead fileを有効にして最終合成で結果を確認します。"
       ]
     }
   }

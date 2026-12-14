@@ -1,174 +1,20 @@
-import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=work-details-v1";
-import { projects } from "./projects.js?v=detail-layout";
-import { setupModelingGallery } from "./modeling-gallery.js?v=modeling-hours-v1";
+import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-v1";
+import { projects } from "./projects.js?v=compositing-review-v1";
+import { setupModelingGallery } from "./modeling-gallery.js?v=modeling-collection-v2";
+
+import { createComparison } from "./comparison.js?v=contact-layout-v1";
 
 applyLanguage();
 
 const mediaDirectory = "./assets/reel-2026-v02";
-const template = document.querySelector("#comparison-template");
 
 function projectVideoSource(projectId) {
   const version = projects[projectId].videoVersion;
   return `${mediaDirectory}/${projectId}.mp4${version ? `?v=${version}` : ""}`;
 }
 
-function createComparison(container) {
-  container.append(template.content.cloneNode(true));
-  localize(container);
-  const stage = container.querySelector(".comparison-stage");
-  const clip = container.querySelector(".comparison-source");
-  const canvas = container.querySelector("canvas");
-  const context = canvas.getContext("2d");
-  const wipe = container.querySelector(".comparison-wipe");
-  const play = container.querySelector(".comparison-play");
-  const time = container.querySelector(".comparison-time");
-  const clock = container.querySelector(".comparison-clock");
-  const help = container.querySelector(".comparison-help");
-  const error = container.querySelector(".comparison-error");
-
-  help.id = `${container.id}-help`;
-  wipe.setAttribute("aria-describedby", help.id);
-  let poster;
-  let frameRequest = null;
-
-  function render() {
-    const frame = clip.readyState >= 2 ? clip : poster;
-    if (!frame) return;
-
-    // Each source stores the synchronized before frame above the after frame.
-    const width = frame.videoWidth ?? frame.naturalWidth;
-    const height = (frame.videoHeight ?? frame.naturalHeight) / 2;
-    if (!width || !height) return;
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-
-    const split = Math.round(width * wipe.valueAsNumber / 100);
-    context.drawImage(frame, 0, height, width, height, 0, 0, width, height);
-    if (split > 0) {
-      context.drawImage(frame, 0, 0, split, height, 0, 0, split, height);
-    }
-  }
-
-  function updateTime() {
-    if (!Number.isFinite(clip.duration) || clip.duration <= 0) return;
-    time.max = String(clip.duration);
-    time.value = String(clip.currentTime);
-    setClock(clip.currentTime, clip.duration);
-  }
-
-  function setClock(current = 0, duration = 0) {
-    clock.textContent = `${current.toFixed(2)} / ${duration.toFixed(2)}${translate("seconds", "초")}`;
-  }
-
-  function drawNextFrame() {
-    frameRequest = null;
-    render();
-    if (clip.paused) return;
-    frameRequest = clip.requestVideoFrameCallback
-      ? clip.requestVideoFrameCallback(drawNextFrame)
-      : requestAnimationFrame(drawNextFrame);
-  }
-
-  function stopFrames() {
-    if (frameRequest === null) return;
-    if (clip.cancelVideoFrameCallback) clip.cancelVideoFrameCallback(frameRequest);
-    else cancelAnimationFrame(frameRequest);
-    frameRequest = null;
-  }
-
-  function updateWipe() {
-    stage.style.setProperty("--wipe", `${wipe.value}%`);
-    render();
-  }
-
-  function updatePlayButton(playing) {
-    play.classList.toggle("is-playing", playing);
-    play.setAttribute("aria-label", playing ? translate("pause", "일시정지") : translate("play", "재생"));
-  }
-
-  function refreshLanguage() {
-    updatePlayButton(!clip.paused);
-    if (time.disabled) setClock();
-    else updateTime();
-  }
-
-  function unload() {
-    stopFrames();
-    clip.pause();
-    clip.removeAttribute("src");
-    clip.load();
-    poster = undefined;
-  }
-
-  function load(projectId, autoplay = false) {
-    stopFrames();
-    clip.pause();
-    const path = `${mediaDirectory}/comparison/${projectId}`;
-    clip.muted = true;
-    clip.preload = "metadata";
-    clip.src = `${path}.mp4?v=clean`;
-    play.disabled = true;
-    updatePlayButton(false);
-    time.disabled = true;
-    time.value = "0";
-    setClock();
-    error.hidden = true;
-    wipe.value = "50";
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    poster = new Image();
-    poster.addEventListener("load", render, { once: true });
-    poster.src = `${path}.webp?v=clean`;
-    updateWipe();
-    if (autoplay) clip.play().catch(() => {});
-  }
-
-  wipe.addEventListener("input", updateWipe);
-  play.addEventListener("click", () => {
-    if (clip.paused) clip.play().catch(() => {});
-    else clip.pause();
-  });
-  time.addEventListener("input", () => { clip.currentTime = time.valueAsNumber; });
-  clip.addEventListener("loadedmetadata", () => {
-    play.disabled = false;
-    time.disabled = false;
-    updateTime();
-  });
-  clip.addEventListener("playing", () => {
-    if (clip.paused) return;
-    updatePlayButton(true);
-    stopFrames();
-    drawNextFrame();
-  });
-  clip.addEventListener("pause", () => {
-    if (!clip.paused) return;
-    updatePlayButton(false);
-    stopFrames();
-    render();
-  });
-  clip.addEventListener("loadeddata", render);
-  clip.addEventListener("seeked", render);
-  clip.addEventListener("timeupdate", updateTime);
-  clip.addEventListener("error", () => {
-    if (!clip.hasAttribute("src")) return;
-    stopFrames();
-    play.disabled = true;
-    time.disabled = true;
-    error.hidden = false;
-  });
-
-  refreshLanguage();
-  return {
-    load,
-    unload,
-    pause: () => clip.pause(),
-    refreshLanguage
-  };
-}
-
-function replaceSteps(list, steps) {
-  list.replaceChildren(...steps.map((text) => {
+function replaceListItems(list, items) {
+  list.replaceChildren(...items.map((text) => {
     const item = document.createElement("li");
     item.textContent = text;
     return item;
@@ -178,7 +24,7 @@ function replaceSteps(list, steps) {
 function updateBreakdown(projectId, description, list) {
   const copy = translate(projectId, projects[projectId]);
   description.textContent = copy.summary;
-  if (list) replaceSteps(list, copy.steps);
+  if (list) replaceListItems(list, copy.steps);
 }
 
 function addVideoPlayOverlay(clip) {
@@ -209,8 +55,25 @@ const workName = document.querySelector("#work-name");
 const workTools = document.querySelector("#work-tools");
 const workPeriod = document.querySelector("#work-period");
 const workSummary = document.querySelector("#work-summary");
+const workMedia = document.querySelector(".work-media");
+const workFooter = document.querySelector(".work-footer");
 const processLink = document.querySelector("#process-link");
+const toolFeatures = document.querySelector("#tool-features");
+const toolPreview = document.querySelector("#tool-preview");
+const toolImage = document.querySelector("#tool-preview-image");
+const toolDetailLink = document.querySelector("#tool-detail-link");
 let selectedProject;
+
+function updateSelectedWorkCopy() {
+  const project = projects[selectedProject];
+  const copy = translate(selectedProject, project);
+  workSummary.textContent = copy.summary;
+  const detailLink = project.overviewImage ? toolDetailLink : processLink;
+  detailLink.href = `./process.html?project=${encodeURIComponent(selectedProject)}&lang=${document.documentElement.lang}`;
+  if (project.overviewImage) {
+    replaceListItems(toolFeatures, copy.features);
+  }
+}
 
 function selectProject(projectId) {
   if (projectId === selectedProject) return;
@@ -219,16 +82,30 @@ function selectProject(projectId) {
   for (const button of projectButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.project === projectId));
   }
-  workCategory.textContent = "Compositing";
+  workCategory.textContent = project.category;
   workName.textContent = project.title;
-  workPeriod.textContent = project.period;
+  workPeriod.textContent = project.period ?? "";
+  workPeriod.parentElement.hidden = !project.period;
   workTools.textContent = project.tools.join(" · ");
-  updateBreakdown(projectId, workSummary);
-  processLink.href = `./process.html?project=${encodeURIComponent(projectId)}&lang=${document.documentElement.lang}`;
+  const hasToolOverview = Boolean(project.overviewImage);
+  selectedWork.classList.toggle("tool-overview", hasToolOverview);
+  toolFeatures.hidden = !hasToolOverview;
+  toolPreview.hidden = !hasToolOverview;
+  workMedia.hidden = hasToolOverview;
+  workFooter.hidden = hasToolOverview;
+  updateSelectedWorkCopy();
+  inlineVideo.pause();
+  if (hasToolOverview) {
+    toolImage.src = project.overviewImage;
+    inlineComparison.unload();
+    inlineVideo.removeAttribute("src");
+    inlineVideo.load();
+    return;
+  }
+
   const canCompare = project.comparison !== false;
   inlineComparisonContainer.hidden = !canCompare;
   inlineVideoFrame.hidden = canCompare;
-  inlineVideo.pause();
   if (canCompare) {
     inlineComparison.load(projectId);
   } else {
@@ -242,7 +119,9 @@ function selectProject(projectId) {
 for (const button of projectButtons) {
   button.addEventListener("click", (event) => {
     selectProject(button.dataset.project);
-    seekPreview(Number(button.dataset.previewFrame) * 1001 / 24000);
+    if (button.dataset.previewFrame !== undefined) {
+      seekPreview(Number(button.dataset.previewFrame) * 1001 / 24000);
+    }
     if (event.detail === 0) selectedWork.focus({ preventScroll: true });
     if (selectedWork.getBoundingClientRect().top > document.querySelector(".site-header").offsetHeight + 16) {
       selectedWork.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -523,10 +402,7 @@ window.addEventListener("hashchange", requestMenuUpdate);
 updateMenu();
 updateComparisonLabel();
 onLanguageChange(() => {
-  updateBreakdown(selectedProject, workSummary);
-  const processUrl = new URL(processLink.href);
-  processUrl.searchParams.set("lang", document.documentElement.lang);
-  processLink.href = processUrl;
+  updateSelectedWorkCopy();
   if (viewer.open && activeProject) updateBreakdown(activeProject, summary, steps);
   updateComparisonLabel();
   inlineComparison.refreshLanguage();

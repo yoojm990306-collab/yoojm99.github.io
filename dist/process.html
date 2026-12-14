@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0c0c">
   <meta name="description" content="유자민의 VFX 작품 제작과정">
   <title>제작과정 — Ja Min Yu</title>
-  <link rel="stylesheet" href="./styles.css?v=process-button-v2">
-  <script type="module" src="./process.js?v=work-details-v1"></script>
+  <link rel="stylesheet" href="./styles.css?v=compositing-review-v1">
+  <script type="module" src="./process.js?v=contact-layout-v1"></script>
 </head>
 <body class="process-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -25,29 +25,87 @@
   <main id="main" class="shell process-main">
     <div class="process-heading">
       <div>
-        <p class="eyebrow" lang="en">Compositing / Process</p>
+        <p class="eyebrow" id="process-category" lang="en">Compositing / Process</p>
         <h1 id="process-project" lang="en">3D Matte Painting</h1>
-        <p class="process-deck" id="process-summary">3D로 제작한 격납고에 인물과 유리 반사를 합성해 하나의 장면으로 완성했습니다.</p>
       </div>
+      <p class="process-deck" id="process-summary">3D 격납고에 연구원과 관찰창 반사를 합성했습니다.</p>
       <dl class="work-meta">
         <div><dt data-i18n="period">기간</dt><dd id="process-period">2026.04.15 ~ 2026.10.02</dd></div>
         <div><dt data-i18n="projectType">구분</dt><dd data-i18n="personalWork">개인작업</dd></div>
         <div><dt data-i18n="toolsLabel">도구</dt><dd id="process-tools">Maya · Substance Painter · V-Ray · Nuke · Higgsfield</dd></div>
       </dl>
     </div>
+    <section class="case-section" id="tool-case-background" data-tool-case="background" aria-labelledby="tool-case-background-title" hidden>
+      <div class="case-copy">
+        <h2 id="tool-case-background-title"></h2>
+        <p></p>
+      </div>
+      <figure>
+        <img src="./assets/reel-2026-v02/precomp-case-graph.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
+        <figcaption></figcaption>
+      </figure>
+    </section>
+    <div class="inline-comparison" id="process-comparison" role="group" aria-label="합성 전후 비교"
+      data-i18n="compare" data-i18n-attribute="aria-label" hidden></div>
     <figure class="process-film">
-      <video id="process-video" controls playsinline preload="metadata" poster="./assets/reel-2026-v02/hangar.webp" aria-label="작품 영상" data-i18n="processVideo" data-i18n-attribute="aria-label"></video>
-      <figcaption data-i18n="processVideo">작품 영상</figcaption>
+      <video id="process-video" controls playsinline preload="metadata" poster="./assets/reel-2026-v02/hangar.webp" aria-labelledby="process-video-caption"></video>
+      <figcaption id="process-video-caption">작품 영상</figcaption>
     </figure>
-    <section class="process-stages" aria-labelledby="process-stages-title">
+    <div id="tool-case-chapters" hidden>
+      <section class="case-section" data-tool-case="inputs" aria-labelledby="tool-case-inputs-title">
+        <div class="case-copy">
+          <h2 id="tool-case-inputs-title"></h2>
+          <p></p>
+        </div>
+        <figure>
+          <img src="./assets/reel-2026-v02/precomp-case-input.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
+          <figcaption></figcaption>
+        </figure>
+      </section>
+      <section class="case-section" data-tool-case="layout" aria-labelledby="tool-case-layout-title">
+        <div class="case-copy">
+          <h2 id="tool-case-layout-title"></h2>
+          <p></p>
+        </div>
+        <figure>
+          <img src="./assets/reel-2026-v02/precomp-case-layout.webp" alt="" width="740" height="726" loading="lazy" decoding="async">
+          <figcaption></figcaption>
+        </figure>
+      </section>
+      <section class="case-section" data-tool-case="output" aria-labelledby="tool-case-output-title">
+        <div class="case-copy">
+          <h2 id="tool-case-output-title"></h2>
+          <p></p>
+        </div>
+        <figure>
+          <img src="./assets/reel-2026-v02/precomp-case-render.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
+          <figcaption></figcaption>
+        </figure>
+      </section>
+    </div>
+    <section class="compositing-breakdown" id="compositing-breakdown" aria-labelledby="compositing-breakdown-title" hidden>
+      <h2 id="compositing-breakdown-title" data-i18n="processTitle">제작과정</h2>
+      <div id="compositing-breakdown-stages"></div>
+    </section>
+    <template id="compositing-stage-template">
+      <article class="case-section">
+        <div class="case-copy"><h3></h3><p></p></div>
+        <figure><div class="stage-stills"></div><figcaption></figcaption></figure>
+      </article>
+    </template>
+    <section class="process-stages" id="process-instructions" aria-labelledby="process-stages-title" hidden>
       <div>
-        <p class="eyebrow" lang="en">Behind the shot</p>
-        <h2 id="process-stages-title" data-i18n="processTitle">제작과정</h2>
-        <p data-i18n="processIntro">한 장면이 완성되기까지의 작업을 순서대로 정리했습니다.</p>
+        <p class="eyebrow" id="process-stages-label" lang="en">Behind the shot</p>
+        <h2 id="process-stages-title">제작과정</h2>
+        <p id="process-intro" data-i18n="processIntro">한 장면이 완성되기까지의 작업을 순서대로 정리했습니다.</p>
       </div>
       <ol id="process-steps" class="process-step-list"></ol>
     </section>
-    <div class="process-bottom"><a class="viewer-control process-link" id="process-back-bottom" href="./index.html#selected-work" data-i18n="backToProject">작품으로 돌아가기</a></div>
+    <div class="process-bottom">
+      <a class="tool-action tool-action-primary" id="process-tool-download" href="./assets/tools/selective_precomp_run.py"
+        download="selective_precomp_run.py" data-i18n="downloadToolScript" hidden>스크립트 다운로드</a>
+      <a class="viewer-control process-link" id="process-back-bottom" href="./index.html#selected-work" data-i18n="backToProject">작품으로 돌아가기</a>
+    </div>
   </main>
   <footer class="footer shell"><span>© 2026 Ja Min Yu</span></footer>
 </body>

@@ -25,11 +25,6 @@ const entries = [
     ja: "みんなが帰ったあとの誰もいない教室。",
     en: "An empty classroom after everyone has left."
   }],
-  ["carrier", "Carrier", [22.5, 10, 10.5, 2], {
-    ko: "호그와트 기숙사 앞에 쌓여있는 캐리어.",
-    ja: "ホグワーツの寮の前に積まれたスーツケース。",
-    en: "Suitcases stacked outside a Hogwarts dormitory."
-  }],
   ["burner", "Burner", [26.5, 15.5, 9.5, 1.5], {
     ko: "80년대 한국의 주방에서 사용되던 석유곤로.",
     ja: "1980年代の韓国の台所で使われていた石油コンロ。",

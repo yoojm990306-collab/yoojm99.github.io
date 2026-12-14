@@ -7,8 +7,8 @@
     data-i18n="description" data-i18n-attribute="content">
   <meta name="theme-color" content="#0b0c0c">
   <title>Ja Min Yu — VFX Portfolio</title>
-  <link rel="stylesheet" href="./styles.css?v=modeling-hours-v1">
-  <script type="module" src="./portfolio.js?v=modeling-hours-v1"></script>
+  <link rel="stylesheet" href="./styles.css?v=modeling-hours-v3">
+  <script type="module" src="./portfolio.js?v=modeling-collection-v2"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -78,7 +78,12 @@
           <button class="project-card" type="button" data-project="roto" data-preview-frame="336" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">05.</span>
             <span class="project-title" lang="en">Rotoscoping</span>
-            <img src="./assets/reel-2026-v02/roto.webp" alt="" width="1120" height="560">
+            <img src="./assets/reel-2026-v02/roto.webp?v=notext-v008" alt="" width="1280" height="720">
+          </button>
+          <button class="project-card" type="button" data-project="selective-precomp" aria-pressed="false" aria-controls="selected-work">
+            <span class="project-number" aria-hidden="true">06.</span>
+            <span class="project-title" lang="en">Custom Tool</span>
+            <img src="./assets/reel-2026-v02/selective-precomp-thumb.png" alt="" width="1168" height="710">
           </button>
         </div>
       </div>
@@ -90,13 +95,26 @@
           <div class="work-intro">
             <p class="eyebrow" id="work-category" lang="en">Compositing</p>
             <h2 id="work-name" lang="en">3D Matte Painting</h2>
-            <p id="work-summary">3D로 제작한 격납고에 인물과 유리 반사를 합성해 하나의 장면으로 완성했습니다.</p>
+            <p id="work-summary">3D 격납고에 연구원과 관찰창 반사를 합성했습니다.</p>
           </div>
+          <ul class="tool-features" id="tool-features" hidden></ul>
         </header>
+        <div class="tool-preview" id="tool-preview" hidden>
+          <figure>
+            <img id="tool-preview-image" alt="Nuke 노드 그래프와 Selective Precomp 설정 창"
+              data-i18n="toolExampleAlt" data-i18n-attribute="alt" width="1168" height="710" decoding="async">
+          </figure>
+          <div class="tool-actions">
+            <a class="tool-action tool-action-primary" id="tool-detail-link" href="./process.html?project=selective-precomp&amp;lang=ko"
+              data-i18n="viewToolDetails">기능 보기</a>
+            <a class="tool-action" href="./assets/tools/selective_precomp_run.py" download="selective_precomp_run.py"
+              data-i18n="downloadToolScript">스크립트 다운로드</a>
+          </div>
+        </div>
         <div class="work-media">
           <div class="video-frame">
             <video id="inline-video" controls playsinline preload="metadata" aria-labelledby="work-name"
-              src="./assets/reel-2026-v02/hangar.mp4?v=full-breakdown" poster="./assets/reel-2026-v02/hangar.webp"></video>
+              src="./assets/reel-2026-v02/hangar.mp4?v=notext-v008-full" poster="./assets/reel-2026-v02/hangar.webp"></video>
             <button class="video-play-overlay" type="button" data-play-surface aria-label="영상 재생"
               data-i18n="playVideo" data-i18n-attribute="aria-label" hidden>
               <span class="play-button-disc" aria-hidden="true"><span class="play-icon"></span></span>
@@ -136,7 +154,7 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
         </button>
       </div>
-      <p class="modeling-count" id="modeling-count">03 / 21</p>
+      <p class="modeling-count" id="modeling-count">03 / 20</p>
       <div class="shell modeling-console">
         <div class="modeling-selection" aria-live="polite" aria-atomic="true">
           <h3 id="modeling-name" lang="en">Stray</h3>
@@ -193,7 +211,8 @@
 
     <section class="contact shell" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title" data-i18n="contact">Contact</h2>
-      <a href="mailto:yoojm990306@gmail.com">yoojm990306@gmail.com</a>
+      <p class="contact-intro" data-i18n="contactIntro">작업을 함께하고 싶거나 포트폴리오에 궁금한 점이 있다면, 이메일로 편하게 연락 주세요.</p>
+      <a class="contact-email" href="mailto:yoojm990306@gmail.com">yoojm990306@gmail.com</a>
     </section>
   </main>
 
@@ -236,25 +255,6 @@
     </div>
   </dialog>
 
-  <template id="comparison-template">
-    <div class="comparison-stage">
-      <canvas aria-hidden="true"></canvas>
-      <video class="comparison-source" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
-      <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
-      <input class="comparison-wipe" type="range" min="0" max="100" value="50" aria-label="원본과 합성 결과의 경계선"
-        data-i18n="comparisonDivider" data-i18n-attribute="aria-label">
-      <button class="viewer-control comparison-play" type="button" aria-label="재생" disabled>
-        <span class="play-icon" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="comparison-transport">
-      <input class="comparison-time" type="range" min="0" max="1" step="0.001" value="0" aria-label="비교 영상 재생 위치"
-        data-i18n="comparisonPosition" data-i18n-attribute="aria-label" disabled>
-      <span class="comparison-clock">0.00 / 0.00</span>
-    </div>
-    <p class="comparison-help" data-i18n="comparisonHelp">왼쪽은 원본, 오른쪽은 합성 결과예요. 재생 중에도 세로 바를 움직일 수 있어요.</p>
-    <p class="comparison-error" role="status" data-i18n="comparisonError" hidden>비교 영상을 불러오지 못했어요.</p>
-  </template>
   <div class="viewfinder-focus" aria-hidden="true">
     <span class="viewfinder-box"><span></span><span></span><span></span><span></span></span>
     <span class="play-button-disc viewfinder-play"><span class="play-icon"></span></span>

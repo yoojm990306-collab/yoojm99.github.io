@@ -1,5 +1,7 @@
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
-import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-hours-v1";
+import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
+import { modelingDetails } from "./modeling-details.js?v=pole-material-v1";
+import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
 
 applyLanguage();
 
@@ -22,32 +24,45 @@ image.alt = work.title;
 renderModelingHours(document.querySelector("#model-detail-hours"), work);
 document.querySelector("#model-detail-count").textContent = `${String(index + 1).padStart(2, "0")} / ${modelingWorks.length}`;
 
-if (work.id === "game-controller") {
-  image.classList.add("model-comparison-image");
+const detail = modelingDetails[work.id];
+const breakdown = document.querySelector("#model-breakdown");
+const wireAlt = { ko: "와이어프레임", en: "wireframe", ja: "ワイヤーフレーム" };
+let wire;
+if (detail) {
+  const [width, height] = detail.frame;
+  breakdown.append(document.querySelector("#model-breakdown-template").content.cloneNode(true));
+  wire = breakdown.querySelector(".model-wire img");
+  wire.src = `./assets/modeling/${detail.wire}`;
   image.closest("figure").classList.add("shell", "model-comparison-render");
-  const breakdown = document.querySelector("#model-breakdown");
-  breakdown.append(document.querySelector("#stationery-breakdown").content.cloneNode(true));
-  localize(breakdown);
+  for (const frame of [image, wire]) {
+    frame.classList.add("model-comparison-image");
+    frame.style.setProperty("--model-frame", `${width} / ${height}`);
+  }
   const stage = breakdown.querySelector("[data-scene-stage]");
-  const loadViewer = async () => {
-    try {
-      const { showStationeryScene } = await import("./stationery-viewer.js?v=5");
-      await showStationeryScene(stage, stage.parentElement);
-    } catch {
-      stage.querySelector("[data-scene-error]").hidden = false;
-    } finally {
-      stage.querySelector("[data-loading-scene]").hidden = true;
-    }
-  };
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+  if (detail.scene) {
+    localize(breakdown);
+    const loadViewer = async () => {
+      try {
+        const { showModelScene } = await import("./model-viewer.js?v=pole-material-v1");
+        await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id]);
+      } catch {
+        stage.querySelector("[data-scene-error]").hidden = false;
+      } finally {
+        stage.querySelector("[data-loading-scene]").hidden = true;
+      }
+    };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        void loadViewer();
+      }, { rootMargin: "240px" });
+      observer.observe(stage);
+    } else {
       void loadViewer();
-    }, { rootMargin: "240px" });
-    observer.observe(stage);
+    }
   } else {
-    void loadViewer();
+    stage.closest("section").remove();
   }
 }
 
@@ -62,6 +77,7 @@ function refresh() {
   const lang = document.documentElement.lang;
   intro.textContent = modelingText(work, lang);
   intro.hidden = !intro.textContent;
+  if (wire) wire.alt = `${work.title} · ${wireAlt[lang] ?? wireAlt.en}`;
   for (const link of back) link.href = `./index.html?model=${encodeURIComponent(work.id)}&lang=${lang}#modeling`;
   identity.href = `./index.html?lang=${lang}#about`;
   setNeighbor(previous, previousWork, translate("modelPrevious", "이전 작품"), lang);
