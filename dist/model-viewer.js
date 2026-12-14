@@ -17,6 +17,17 @@ async function loadScene(loader, url) {
   return loader.parseAsync(bytes, new URL(".", url).href);
 }
 
+// A scene can include its own RGBE lighting in a binary glTF buffer view.
+async function embeddedEnvironment(gltf, view) {
+  const buffer = await gltf.parser.getDependency("bufferView", view);
+  const url = URL.createObjectURL(new Blob([buffer], { type: "application/octet-stream" }));
+  try {
+    return await new HDRLoader().loadAsync(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function showModelScene(stage, viewer, detail, renderCamera) {
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -24,12 +35,17 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   renderer.toneMappingExposure = 0.94;
   const modelUrl = new URL(`./assets/modeling/${detail.scene}`, import.meta.url);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const environmentLoad = detail.environment
+  let environmentLoad = detail.environment
     ? new HDRLoader().loadAsync(new URL(`./assets/modeling/${detail.environment}`, import.meta.url).href).catch(() => null)
     : null;
   let model;
   try {
-    model = (await loadScene(loader, modelUrl)).scene;
+    const gltf = await loadScene(loader, modelUrl);
+    model = gltf.scene;
+    const view = model.userData.environmentView;
+    if (Number.isInteger(view)) {
+      environmentLoad = embeddedEnvironment(gltf, view).catch(() => null);
+    }
   } catch (error) {
     renderer.dispose();
     void environmentLoad?.then((texture) => texture?.dispose());
@@ -58,6 +74,97 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     scene.environment = pmrem.fromScene(studio, 0.04, 0.1, 100, { size: 128 }).texture;
     scene.environmentIntensity = 0.43;
     studio.dispose();
+  }
+  // Bake the artist's reflection-only cards once, at the windshield. Never
+  // include them in the orbit bounds, the main view, or the wireframe.
+  const streetLights = [];
+  const cards = detail.reflections && model.getObjectByName(detail.reflections.group);
+  if (cards) {
+    // Keep GPU texture memory bounded on phones. Shared textures (including
+    // packed metallic/roughness maps) must be resized only once.
+    if (window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches &&
+        typeof ImageBitmap !== "undefined" && typeof createImageBitmap === "function") {
+      const sources = new Set();
+      model.traverse((object) => {
+        if (!object.isMesh) return;
+        const m = object.material;
+        for (const map of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap]) {
+          if (map?.image instanceof ImageBitmap && map.image.width > 960) sources.add(map.source);
+        }
+      });
+      for (const source of sources) {
+        const old = source.data;
+        const small = await createImageBitmap(old, {
+          resizeWidth: 960, resizeHeight: Math.round(960 * old.height / old.width),
+          resizeQuality: "high", colorSpaceConversion: "none", premultiplyAlpha: "none"
+        }).catch(() => null);
+        if (small) {
+          source.data = small;
+          source.needsUpdate = true;
+          old.close();
+        }
+      }
+    }
+    const probe = new Scene();
+    probe.background = new Color("#211913");
+    probe.add(cards);
+    const filtering = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    model.traverse((object) => {
+      if (object.isLight) streetLights.push(object);
+      if (!object.isMesh) return;
+      const mat = object.material;
+      if (mat.map) mat.map.anisotropy = filtering;
+      if (mat.name === "asphalt" || mat.name === "water") {
+        if (mat.normalMap) mat.normalScale.multiplyScalar(1.25);
+        for (const map of [mat.normalMap, mat.roughnessMap, mat.aoMap]) {
+          if (map) map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+        mat.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <aomap_fragment>",
+            `#include <aomap_fragment>
+            reflectedLight.directDiffuse *= ambientOcclusion;
+            reflectedLight.directSpecular *= sqrt(ambientOcclusion);`
+          );
+        };
+      }
+      if (mat.name === "windscreen") {
+        // Transmission is mapped separately from the highlights on the glass.
+        mat.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `float brightness = max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b));
+            diffuseColor.a = max(diffuseColor.a, 0.61 * smoothstep(0.07, 0.74, brightness));
+            outgoingLight = totalDiffuse + totalSpecular;
+            #include <opaque_fragment>`
+          );
+        };
+      }
+      if (mat.name === "aqua" || mat.name === "signs") probe.add(object.clone());
+      if (object.name === "clothShape") {
+        // Widen the very narrow point-light highlights on the textured fabric.
+        const fabric = object.material = mat.clone();
+        fabric.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <roughnessmap_fragment>",
+            "#include <roughnessmap_fragment>\nroughnessFactor = 0.35 + 0.65 * roughnessFactor;"
+          );
+        };
+      }
+    });
+    const neon = pmrem.fromScene(probe, 0, 0.002, 3, {
+      size: 256, position: new Vector3(...detail.reflections.position)
+    }).texture;
+    const reflectivity = { windscreen: 5.7, windows: 1.6, water: 1.25, gallon: 0.7, truck: 0.33, truck2: 0.33, asphalt: 0.4, west: 0.55 };
+    model.traverse((object) => {
+      if (!object.isMesh) return;
+      const mat = object.material;
+      const strength = reflectivity[mat.name];
+      if (strength) {
+        mat.envMap = neon;
+        mat.envMapIntensity = strength;
+      }
+    });
   }
   pmrem.dispose();
   const front = new Vector3(...(renderCamera?.forward ?? [0, 0, -1])).negate();
@@ -155,8 +262,20 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
 
   // Initial sizing and OrbitControls both trigger changes before the first
   // material is ready. Draw the dense scene once, with the intended camera.
+  // OrbitControls can emit several updates during one display frame, including
+  // the reset click. Draw the latest camera once for the dense street scene.
+  let queued = false;
   const paint = () => {
-    if (!canvas.hidden) renderer.render(scene, camera);
+    if (canvas.hidden || queued) return;
+    if (!cards) {
+      renderer.render(scene, camera);
+      return;
+    }
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      renderer.render(scene, camera);
+    });
   };
   let lastWidth;
   let lastHeight;
@@ -217,7 +336,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     if (!object.isMesh) return;
     meshes.set(object, object.material);
     if (detail.shadows) {
-      object.castShadow = !omit.has(object.name);
+      object.castShadow = !omit.has(object.name) && !(detail.reflections && object.material.transparent);
       object.receiveShadow = true;
     }
   });
@@ -247,6 +366,17 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   // The source meshes still write depth so they occlude lines behind them.
   const wireMaterials = new Map();
   const maskedClay = new Map();
+  if (detail.reflections) {
+    clay.side = wireSurface.side = original.side;
+    const gray = clay.clone();
+    gray.color.set("#95999a");
+    gray.side = original.side;
+    for (const [mesh] of meshes) {
+      if (/^(crate_|tablesShape|chairsShape|wood_boxShape|potShape|trashShape|bottleShape|table_lampShape|table_bottlesShape|column_lampsShape)/.test(mesh.name)) {
+        wireMaterials.set(mesh, gray);
+      }
+    }
+  }
   if (wireGroup) {
     wireSurface.emissive.set("#989a9d");
     const gray = clay.clone();
@@ -329,6 +459,15 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
       if (mode === "wire") await (wirePromise ??= loadWire());
       const textures = mode === "texture" ? await (texturePromise ??= loadTexture()) : null;
       if (request !== selection) return;
+      if (detail.reflections) {
+        const lit = mode === "texture";
+        for (const light of streetLights) light.visible = lit;
+        key.color.set(lit ? "#f9ffbb" : "#fff1df");
+        key.intensity = lit ? 1.52 : 2.45;
+        fill.color.set(lit ? "#ffe1c4" : "#dfebff");
+        fill.intensity = lit ? 0.28 : 0.48;
+        scene.environmentIntensity = environmentMap ? (lit ? 0.82 : 0.53) : (lit ? 0.055 : 0.43);
+      }
       if (table) {
         const scale = mode === "texture" ? 3 : 1;
         table.scale.set(scale, 1, scale);

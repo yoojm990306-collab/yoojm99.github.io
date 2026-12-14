@@ -2,7 +2,7 @@
 export const modelingDetails = {
   "game-controller": { frame: [1409, 2048], wire: "old-stationery-store-wire.webp", scene: "old-stationery-store.glb?v=source-uv-v1", edges: "old-stationery-edges.glb", stationeryTextures: true, textured: true },
   "toy": { frame: [1800, 1013], wire: "toy-wire.webp", scene: "toy-scene.glb", textured: true, direction: [0.73786, 0.06, 0.6428], framingExcludes: ["BG_skyShape", "GroundShape"] },
-  "tricycle": { frame: [1800, 1013], wire: "tricycle-wire.webp", scene: "tricycle-scene.glb", textured: true, direction: [0.17206, 0.06, 0.97177], framingExcludes: ["AsphaltShape", "Asphalt_waterShape"] },
+  "tricycle": { frame: [1800, 1013], wire: "tricycle-wire.webp", scene: "stray-midtown.glb.gz", textured: true, reflections: { group: "Maya_neon_reflections", position: [-0.003, -0.126, 0.692] }, shadows: { size: 1536, radius: 0.89, normalBias: 0.00135, bias: -0.000045, direction: [1, 0.93, -0.25] }, direction: [0.17206, 0.06, 0.97177], framingExcludes: ["AsphaltShape", "Asphalt_waterShape"] },
   "key-ring": { frame: [1800, 1800], wire: "key-ring-wire.webp", scene: "key-ring-scene.glb", textured: true, direction: [0.05255, 0.13104, 0.98998] },
   "classroom": { frame: [1800, 888], wire: "classroom-wire.webp", scene: "classroom-scene.glb.gz", textured: true, direction: [-0.35529, 0.06, -0.8659], framingExcludes: ["SpaceShape"] },
   "burner": { frame: [1800, 1013], wire: "burner-wire.webp", scene: "burner-scene.glb", textured: true, direction: [-0.50299, 0.06, 0.86372], framingExcludes: ["TileShape", "WallShape", "spaceShape"] },
