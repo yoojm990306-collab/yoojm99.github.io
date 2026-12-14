@@ -4,6 +4,19 @@ import {
   Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
 
+// Large scenes are stored losslessly. Some static hosts also decode gzip in transit.
+async function loadScene(loader, url) {
+  if (!url.pathname.endsWith(".glb.gz")) return loader.loadAsync(url.href);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Scene request failed (" + response.status + ")");
+  const payload = await response.blob();
+  const header = new Uint8Array(await payload.slice(0, 2).arrayBuffer());
+  const bytes = header[0] === 0x1f && header[1] === 0x8b
+    ? await new Response(payload.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
+    : await payload.arrayBuffer();
+  return loader.parseAsync(bytes, new URL(".", url).href);
+}
+
 export async function showModelScene(stage, viewer, detail, renderCamera) {
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -16,7 +29,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     : null;
   let model;
   try {
-    model = (await loader.loadAsync(modelUrl.href)).scene;
+    model = (await loadScene(loader, modelUrl)).scene;
   } catch (error) {
     renderer.dispose();
     void environmentLoad?.then((texture) => texture?.dispose());

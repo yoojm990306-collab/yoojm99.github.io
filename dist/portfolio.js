@@ -2,9 +2,11 @@ import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contac
 import { projects } from "./projects.js?v=compositing-review-v1";
 import { setupModelingGallery } from "./modeling-gallery.js?v=modeling-collection-v2";
 
+import { setupArchive } from "./archive.js?v=4";
 import { createComparison } from "./comparison.js?v=contact-layout-v1";
 
 applyLanguage();
+const refreshArchive = setupArchive();
 
 const mediaDirectory = "./assets/reel-2026-v02";
 
@@ -409,5 +411,6 @@ onLanguageChange(() => {
   dialogComparison.refreshLanguage();
   updatePreviewTimeline();
   refreshModelingGallery();
+  refreshArchive();
   requestMenuUpdate();
 });

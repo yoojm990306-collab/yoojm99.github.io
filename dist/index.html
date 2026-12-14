@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#0b0c0c">
   <title>Ja Min Yu — VFX Portfolio</title>
   <link rel="stylesheet" href="./styles.css?v=modeling-hours-v3">
-  <script type="module" src="./portfolio.js?v=modeling-collection-v2"></script>
+  <link rel="stylesheet" href="./archive.css?v=4">
+  <script type="module" src="./portfolio.js?v=archive-v4"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -168,33 +169,12 @@
     </section>
 
     <section class="discipline shell" id="film-art" aria-labelledby="film-art-title">
-      <header class="section-header">
-        <p class="eyebrow" lang="en">Film Art Department</p>
-        <h2 id="film-art-title" data-i18n="filmArt">영화미술</h2>
+      <header class="archive-heading" lang="en">
+        <p class="eyebrow">Etc</p>
+        <h2 id="film-art-title">The Archive</h2>
       </header>
-      <div class="film-list">
-        <article class="film-entry">
-          <header>
-            <p class="project-category" data-i18n="shortFilm">단편영화</p>
-            <h3 lang="ko">우리가 살아가는 법</h3>
-          </header>
-          <p><strong data-i18n="artDirector">미술감독</strong> <span data-i18n="directionNotes">로케이션 드로잉과 세트 연출</span></p>
-        </article>
-        <article class="film-entry">
-          <header>
-            <p class="project-category" data-i18n="shortFilm">단편영화</p>
-            <h3 lang="ko">공백</h3>
-          </header>
-          <p><strong data-i18n="artDepartment">미술팀</strong> <span data-i18n="artNotes">단편영화 미술 작업 참여</span></p>
-        </article>
-        <article class="film-entry">
-          <header>
-            <p class="project-category" data-i18n="graduationShow">졸업전시</p>
-            <h3 data-i18n="papaTitle">PaPA 포트폴리오</h3>
-          </header>
-          <p><strong data-i18n="academyProject">아카데미 작업</strong> <span data-i18n="papaNotes">세트 디자인, 콘셉트 아트, 그래픽 디자인</span></p>
-        </article>
-      </div>
+      <div class="archive-tabs" role="tablist" aria-labelledby="film-art-title"></div>
+      <div id="archive-works" role="tabpanel"></div>
     </section>
 
     <section class="about shell" id="about" aria-labelledby="about-title">
