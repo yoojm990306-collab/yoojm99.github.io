@@ -7,8 +7,8 @@
     data-i18n="description" data-i18n-attribute="content">
   <meta name="theme-color" content="#0b0c0c">
   <title>Ja Min Yu — VFX Portfolio</title>
-  <link rel="stylesheet" href="./styles.css?v=section-spacing-v9">
-  <script type="module" src="./portfolio.js?v=modeling-gallery-v6"></script>
+  <link rel="stylesheet" href="./styles.css?v=modeling-hours-v1">
+  <script type="module" src="./portfolio.js?v=modeling-hours-v1"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -92,11 +92,6 @@
             <h2 id="work-name" lang="en">3D Matte Painting</h2>
             <p id="work-summary">3D로 제작한 격납고에 인물과 유리 반사를 합성해 하나의 장면으로 완성했습니다.</p>
           </div>
-          <dl class="work-meta">
-            <div><dt data-i18n="period">기간</dt><dd id="work-period">2026.04.15 ~ 2026.10.02</dd></div>
-            <div><dt data-i18n="projectType">구분</dt><dd data-i18n="personalWork">개인작업</dd></div>
-            <div><dt data-i18n="toolsLabel">도구</dt><dd id="work-tools">Maya · Substance Painter · V-Ray · Nuke · Higgsfield</dd></div>
-          </dl>
         </header>
         <div class="work-media">
           <div class="video-frame">
@@ -110,7 +105,12 @@
           <div class="inline-comparison" id="inline-comparison" aria-label="합성 전후 비교"
             data-i18n="compare" data-i18n-attribute="aria-label" hidden></div>
         </div>
-        <div class="work-actions">
+        <div class="work-footer">
+          <dl class="work-meta">
+            <div><dt data-i18n="period">기간</dt><dd id="work-period">2026.04.15 ~ 2026.10.02</dd></div>
+            <div><dt data-i18n="projectType">구분</dt><dd data-i18n="personalWork">개인작업</dd></div>
+            <div><dt data-i18n="toolsLabel">도구</dt><dd id="work-tools">Maya · Substance Painter · V-Ray · Nuke · Higgsfield</dd></div>
+          </dl>
           <a class="process-link" id="process-link" href="./process.html?project=hangar&amp;lang=ko">
             <span class="process-link-kicker" lang="en">BEHIND THE SHOT</span>
             <span class="process-link-title" data-i18n="viewProcess">제작과정 보기</span>
@@ -136,12 +136,12 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
         </button>
       </div>
+      <p class="modeling-count" id="modeling-count">03 / 21</p>
       <div class="shell modeling-console">
         <div class="modeling-selection" aria-live="polite" aria-atomic="true">
-          <p class="modeling-count"><span id="modeling-index">03</span> <span>/ 24</span></p>
-          <p class="eyebrow" id="modeling-kind" lang="en">Environment</p>
-          <h3 id="modeling-name" lang="en">Tricycle</h3>
-          <p id="modeling-description">네온 골목의 낡은 삼륜차를 모델링하고 장면으로 구성했습니다.</p>
+          <h3 id="modeling-name" lang="en">Stray</h3>
+          <p class="modeling-description" id="modeling-description">게임 Stray 속의 Midtown 한 장면.</p>
+          <dl class="modeling-hours" id="modeling-hours" lang="en"></dl>
         </div>
         <a class="modeling-open" id="modeling-open" href="./model.html?work=tricycle&amp;lang=ko">
           <span lang="en">PROJECT FILE</span><strong data-i18n="modelOpen">작품 상세 보기</strong>

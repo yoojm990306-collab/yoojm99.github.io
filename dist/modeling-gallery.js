@@ -1,12 +1,11 @@
-import { translate } from "./locale.js?v=modeling-gallery-v1";
-import { modelingWorks, modelingText } from "./modeling-data.js?v=2";
+import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-hours-v1";
 
 export function setupModelingGallery() {
   const stage = document.querySelector("#modeling-stage");
-  const indexLabel = document.querySelector("#modeling-index");
-  const kindLabel = document.querySelector("#modeling-kind");
+  const countLabel = document.querySelector("#modeling-count");
   const nameLabel = document.querySelector("#modeling-name");
   const description = document.querySelector("#modeling-description");
+  const hours = document.querySelector("#modeling-hours");
   const previous = document.querySelector("#modeling-previous");
   const next = document.querySelector("#modeling-next");
   const detail = document.querySelector("#modeling-open");
@@ -60,10 +59,11 @@ export function setupModelingGallery() {
       if (offset === 0) card.setAttribute("aria-current", "true");
       else card.removeAttribute("aria-current");
     }
-    indexLabel.textContent = String(current + 1).padStart(2, "0");
-    kindLabel.textContent = translate(work.kind === "environment" ? "modelEnvironment" : "modelProp", work.kind === "environment" ? "공간" : "소품");
+    countLabel.textContent = `${String(current + 1).padStart(2, "0")} / ${modelingWorks.length}`;
     nameLabel.textContent = work.title;
     description.textContent = modelingText(work);
+    description.hidden = !description.textContent;
+    renderModelingHours(hours, work);
     detail.href = `./model.html?work=${encodeURIComponent(work.id)}&lang=${document.documentElement.lang}`;
   }
 

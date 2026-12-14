@@ -1,6 +1,6 @@
-import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=modeling-gallery-v1";
+import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=work-details-v1";
 import { projects } from "./projects.js?v=detail-layout";
-import { setupModelingGallery } from "./modeling-gallery.js?v=6";
+import { setupModelingGallery } from "./modeling-gallery.js?v=modeling-hours-v1";
 
 applyLanguage();
 
