@@ -1,4 +1,4 @@
-import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
+import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v3";
 
 export function setupModelingGallery() {
   const stage = document.querySelector("#modeling-stage");

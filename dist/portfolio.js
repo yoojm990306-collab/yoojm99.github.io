@@ -1,6 +1,6 @@
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-137";
 import { projects } from "./projects.js?v=shot-notes-1";
-import { setupModelingGallery } from "./modeling-gallery.js?v=132";
+import { setupModelingGallery } from "./modeling-gallery.js?v=139";
 
 import { setupArchive } from "./archive.js?v=135";
 import { createComparison } from "./comparison.js?v=contact-layout-137";

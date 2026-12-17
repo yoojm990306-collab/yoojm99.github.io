@@ -3,7 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=portfolio-138";
+import { loadScene } from "./scene-loader.js?v=portfolio-139";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -572,7 +572,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     clay.side = original.side;
     clay.color.set("#a3a6aa");
   }
-  if (detail.daylight || detail.reflections || detail.burnerStudio || detail.laundryStudio) clay.side = original.side;
+  if (detail.daylight || detail.reflections || detail.burnerStudio || detail.laundryStudio || detail.doubleSidedClay) clay.side = original.side;
   const maskedClay = new Map();
   const keepCutout = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(

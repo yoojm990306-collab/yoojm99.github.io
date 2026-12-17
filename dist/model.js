@@ -1,9 +1,9 @@
-import { index, work, image } from "./model-entry.js?v=109";
+import { index, work, image } from "./model-entry.js?v=139";
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
-import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
-import { modelingDetails } from "./modeling-details.js?v=portfolio-138";
+import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v3";
+import { modelingDetails } from "./modeling-details.js?v=portfolio-139";
 import { modelCameras } from "./model-cameras.js?v=138";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-138";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-139";
 
 applyLanguage();
 

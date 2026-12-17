@@ -66,8 +66,7 @@ const entries = [
     en: "Ticket gates at a Korean subway station."
   }],
   ["vacuum", "Vacuum Cleaner", [61, 54.5, 5.5, 1]],
-  ["espresso-machine", "Espresso Machine", [26, 16, 8, 2]],
-  ["tape-measure", "Tape Measure", [45, 28.5, 13.5, 3]]
+  ["espresso-machine", "Espresso Machine", [26, 16, 8, 2]]
 ];
 
 const hourLabels = ["Total", "Modeling", "Texturing", "Lighting/Rendering", "Photoshop"];

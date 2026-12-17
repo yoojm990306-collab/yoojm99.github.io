@@ -129,6 +129,7 @@
   .film-role small { margin: 0; }
   .film-selection { grid-column: 1; }
 }
+.filmography li:last-child { padding-bottom: 0; }
 .archive-credit { display: block; margin-top: 5px; font-size: .83rem; color: var(--muted); line-height: 1.55; }
 @media (max-width: 900px) {
   .archive-grid[data-size="8"] .archive-work:nth-child(n) { grid-column: span 3; }

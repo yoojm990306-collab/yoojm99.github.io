@@ -1,4 +1,4 @@
-import { remoteFinish, lanternFinish, stationFinish, espressoFinish } from "./gallery-light.js?v=119";
+import { remoteFinish, lanternFinish, stationFinish, espressoFinish } from "./gallery-light.js?v=139";
 import { flashlightFinish } from "./flashlight-light.js?v=114";
 // Paired image frames and browser-ready scene previews for the modeling gallery.
 export const modelingDetails = {
@@ -153,12 +153,13 @@ export const modelingDetails = {
     },
     frame: [1013, 1800], wire: "vacuum-wire.webp", scene: "vacuum-scene.glb.gz?v=138", edges: "vacuum-edges.glb.gz?v=138", textured: true, direction: [0.84117, 0.06, 0.46626] },
   "espresso-machine": {
-    environment: "candy-window.hdr", finishMaterial: espressoFinish,
-    textureAnisotropy: 8, textureExposure: .95,
-    textureStudio: { intensity: .78, key: 1.63, rim: .46, bounce: .24, fill: .26 },
-    studioFill: { env: .43, rim: .42, fill: .48, colors: ["#fff1df", "#e3ecff", "#ffcc91"] },
-    shadows: { size: 1536, direction: [-.95,.85,.61], radius: 1.02, normalBias: .001, bias: -.000045, skipGlass: true },
-    frame: [1013, 1800], wire: "espresso-machine-wire.webp", scene: "espresso-machine-scene.glb.gz?v=119", edges: "espresso-machine-edges.glb.gz?v=119", textured: true, direction: [0.59688, 0.28274, 0.75086], framingExcludes: ["floorShape", "wall_moldingShape", "wallShape", "VaseShape"] },
+    environment: "espresso-room.hdr", finishMaterial: espressoFinish,
+    wireSources: /^Source_Ficus/, frameSubjectOnly: true, doubleSidedClay: true,
+    textureAnisotropy: 8, textureExposure: .96,
+    textureStudio: { intensity: .78, key: .79, rim: .13, bounce: .18, fill: .22 },
+    studioFill: { env: .43, rim: .42, fill: .48, colors: ["#ffefdb", "#ebf2ff", "#ffcb92"] },
+    shadows: { size: 2048, direction: [-.94,.83,.48], radius: 1.05, normalBias: .00055, bias: -.000025, skipGlass: true },
+    frame: [1013, 1800], wire: "espresso-machine-wire.webp", scene: "espresso-machine-scene.glb.gz?v=139", edges: "espresso-machine-edges.glb.gz?v=119", textured: true, direction: [0.59688, 0.28274, 0.75086], framingExcludes: ["floorShape", "wall_moldingShape", "wallShape", "VaseShape"] },
   "tape-measure": {
     scene: "measure-scene.glb.gz?v=125", edges: "measure-edges.glb.gz?v=125",
     reconstructed:true, frameSubjectOnly:true, textured:true, wireSources:/^Source_/, bakedOcclusion:true,

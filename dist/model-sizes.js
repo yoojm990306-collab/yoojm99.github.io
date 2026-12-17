@@ -30,7 +30,7 @@ export const modelSizes = {
   "subway-station-edges.glb.gz": 417650,
   "vacuum-scene.glb.gz": 3145199,
   "vacuum-edges.glb.gz": 653296,
-  "espresso-machine-scene.glb.gz": 958915,
+  "espresso-machine-scene.glb.gz": 1132424,
   "espresso-machine-edges.glb.gz": 162376,
   "measure-scene.glb.gz": 340329,
   "measure-edges.glb.gz": 100405,

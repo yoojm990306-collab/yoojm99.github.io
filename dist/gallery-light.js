@@ -103,26 +103,40 @@ export function stationFinish(mat) {
 export function espressoFinish(mat) {
   if (mat.transparent) {
     mat.depthWrite = false;
+    if (mat.name === "CandleGlass") {
+      spill(mat, "espresso-candle-glass", `
+        float warmth = exp(-90. * pow(abs(vGalleryPoint.y + .44), 2.));
+        outgoingLight += vec3(1.6, .53, .08) * warmth;
+        diffuseColor.a += .21 * warmth;
+      `);
+    }
     return;
   }
-  spill(mat, "espresso-candle", `
+  if (mat.name === "CandleWax") return;
+  spill(mat, "espresso-room", `
+    // The red channel holds contact AO. Green and blue hold visibility
+    // toward the candle and broad window respectively.
+    float flameVisibility = 1.;
+    #ifdef USE_AOMAP
+      vec3 roomVisibility = texture2D(aoMap, vAoMapUv).rgb;
+      flameVisibility = mix(.09,1.,roomVisibility.g);
+      outgoingLight *= mix(.3,1.,roomVisibility.b) * mix(.4,1.,roomVisibility.r);
+    #endif
     vec3 delta = vec3(-.267,-.431,-.057) - vGalleryPoint;
     float r2 = dot(delta,delta);
     vec3 N = inverseTransformDirection(normal,viewMatrix);
     vec3 V = normalize(cameraPosition - vGalleryPoint);
     float facing = max(dot(N,normalize(delta)),0.);
     float shine = pow(max(dot(normalize(delta),reflect(-V,N)),0.),24.);
-    vec3 candle = vec3(1.,.397,.095) * .028 / (.016+r2);
-    outgoingLight += candle * (diffuseColor.rgb*(.18+.82*facing) + .36*shine);
-    // Vertical softbox reflected by the curved steel housing.
-    vec3 R = reflect(-V,N);
-    float band = smoothstep(.84,.995,dot(R.xz / max(.001,length(R.xz)),normalize(vec2(-.78,.62))));
-    outgoingLight += vec3(.67,.74,.8) * band * metalnessFactor * (1.-abs(R.y)) * .47;
+    // The upper housing shades the drip tray. Keep the polished rim bright.
+    float horizontal = smoothstep(.76,.98,N.y) * metalnessFactor;
+    float tray = 1. - smoothstep(-.56,-.52,vGalleryPoint.y);
+    outgoingLight *= 1. - horizontal * mix(.31,.52,tray);
+    vec3 candle = vec3(1.,.38,.095) * .032 / (.014+r2);
+    outgoingLight += flameVisibility * candle * (diffuseColor.rgb*(.14+.86*facing) + .30*shine);
+    // The steel reflects the room probe. Fade out fine brushed grain at distance.
     float brushed = .95 + .05 * sin(1500. * vGalleryPoint.y)
       * (1. - smoothstep(.00035,.002,fwidth(vGalleryPoint.y)));
     outgoingLight *= mix(1.,brushed,metalnessFactor);
-    float floorContact = 1.-smoothstep(-.686,-.67,vGalleryPoint.y);
-    vec2 base = (vGalleryPoint.xz - vec2(.215,-.22))*vec2(3.8,2.25);
-    outgoingLight *= 1.-floorContact*.62*(1.-smoothstep(.72,1.35,length(base)));
   `);
 }

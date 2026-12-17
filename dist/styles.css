@@ -405,14 +405,17 @@ html[lang="ja"] .hero-caption p {
   transform: translateY(3.5px);
 }
 
-/* Keep the same visible gap from the last row to the next heading. */
-#main {
-  --section-gap: clamp(156px, 15.5vw, 248px);
-  --work-bottom: clamp(20px, 2.5vw, 35px);
-  --modeling-inset: clamp(40px, 5vw, 80px);
-}
+/* Each side of a homepage section boundary owns exactly half the gap. */
+#main { --section-inset: clamp(88px, 8.5vw, 136px); }
 .discipline { margin-top: clamp(50px, 6vw, 86px); }
-.compositing-detail { margin-top: clamp(32px, 4vw, 65px); }
+.compositing-detail {
+  margin-top: clamp(32px, 4vw, 65px);
+  padding-bottom: var(--section-inset);
+}
+.modeling-section, #film-art, .contact {
+  margin-block: 0;
+  padding-block: var(--section-inset);
+}
 .section-header {
   display: flex;
   flex-direction: column;
@@ -475,7 +478,7 @@ html[lang="en"] .section-header > .eyebrow { display: none; }
 .selected-work {
   margin-top: 24px;
   scroll-margin-top: calc(var(--header-height) + 22px);
-  padding-block: clamp(22px, 3vw, 48px) var(--work-bottom);
+  padding-top: clamp(22px, 3vw, 48px);
   border-top: 0;
 }
 .selected-work:focus { outline: none; }
@@ -550,11 +553,7 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .work-notes p, .modeling-notes p, .film-entry > p { line-height: 1.62; word-break: var(--word-break); }
 .work-tools { margin-bottom: 13px; color: var(--muted); font-size: .875rem; }
 
-.modeling-section {
-  margin-top: calc(var(--section-gap) - var(--work-bottom) - var(--modeling-inset));
-  padding-block: var(--modeling-inset);
-  background: #080909;
-}
+.modeling-section { background: #080909; }
 .modeling-intro { text-align: center; }
 .modeling-intro h2 { margin-block: 12px 18px; font-size: clamp(3.2rem, 6vw, 6rem); line-height: 1; letter-spacing: -.06em; }
 .modeling-intro > p:last-child { color: var(--muted); font-size: 1rem; line-height: 1.5; }
@@ -876,7 +875,6 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 }
 
 .film-list { border-top: 1px solid var(--line); }
-#film-art { margin-top: calc(var(--section-gap) - var(--modeling-inset)); }
 .film-entry {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -889,11 +887,7 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .film-entry > p { color: var(--muted); }
 .film-entry > p strong { display: block; margin-bottom: 5px; color: var(--ink); }
 
-.contact {
-  container-type: inline-size;
-  margin-top: var(--section-gap);
-  padding-bottom: clamp(28px, 5vw, 80px);
-}
+.contact { container-type: inline-size; }
 .contact-intro {
   max-width: 60ch;
   margin-block-start: clamp(16px, 2cqi, 26px);
