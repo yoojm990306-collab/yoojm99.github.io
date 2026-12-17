@@ -1,0 +1,141 @@
+.model-viewer-stage canvas { touch-action: pan-y !important; }
+.model-viewer-help [data-i18n="stationeryTouch"] { display: none; }
+@media (pointer: coarse), (max-width: 760px) {
+  .model-viewer-help [data-i18n="stationeryControls"] { display: none; }
+  .model-viewer-help [data-i18n="stationeryTouch"] { display: inline; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .model-detail-heading {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px 26px;
+    gap: 20px;
+  }
+  .model-detail-heading h1 {
+    margin: 10px 0 20px;
+    letter-spacing: -.06em;
+    font-size: clamp(2.15rem, 11.2vw, 4.3rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .model-detail-heading .modeling-description {
+    font-size: .96rem;
+    word-break: var(--word-break);
+    text-wrap: pretty;
+  }
+  .model-detail-heading .modeling-hours {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    align-items: center;
+    margin: 0;
+    column-gap: 12px;
+    row-gap: 4px;
+    font-size: .84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .model-detail-heading .modeling-hours > div {
+    grid-column: 2;
+    column-gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .model-detail-heading .modeling-hours > div:first-child {
+    grid-area: 1 / 1 / span 3 / 2;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    font-weight: 400;
+    align-self: stretch;
+    align-content: center;
+    border-right: 1px solid var(--line);
+  }
+  .model-detail-heading .modeling-hours:has(> :nth-child(5)) > div:first-child { grid-row: 1 / span 4; }
+  .model-detail-heading .modeling-hours > div:first-child dd {
+    font-size: clamp(1.28rem, 6vw, 1.7rem);
+    line-height: 1.2;
+    text-align: left;
+    letter-spacing: -.025em;
+    color: var(--accent);
+  }
+  .model-wire, .model-viewer-stage { margin-top: 14px; }
+  .model-viewer-heading {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+  .model-viewer-toolbar { display: contents; }
+  .model-viewer-modes {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0,1fr);
+  }
+  .model-viewer-button { padding: 8px 4px; min-height: 44px; font-size: .9rem; }
+  .model-viewer-reset {
+    grid-area: 1 / 2;
+    padding-inline: 10px;
+    font-size: .8rem;
+    border-color: transparent;
+    color: var(--accent);
+  }
+  .model-viewer-heading:not(:has(.model-viewer-reset)) h2 { grid-column: 1 / -1; }
+  .model-viewer-stage {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--view-ratio);
+    min-height: min(286px, 60svh);
+    max-height: min(63svh, 680px);
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+    contain: size;
+  }
+  .model-viewer-help, .model-viewer-note {
+    font-size: .82rem;
+    word-break: var(--word-break);
+    text-wrap: pretty;
+  }
+  /* Moving these below the stage leaves the entire artwork touchable. */
+  .model-detail-main > nav {
+    margin: 40px var(--space) 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .model-detail-main .model-detail-arrow {
+    position: static;
+    display: flex;
+    gap: 6px;
+    width: auto;
+    height: auto;
+    min-height: 48px;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    opacity: 1;
+    background: transparent;
+    color: var(--accent);
+  }
+  .model-detail-arrow svg { width: 18px; flex-shrink: 0; }
+  .model-detail-arrow.modeling-arrow-next { flex-direction: row-reverse; text-align: right; }
+  .model-detail-main .model-neighbor-preview {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-wrap: anywhere;
+    font-size: .85rem;
+  }
+  .model-neighbor-preview img { display: none; }
+  .model-neighbor-preview span { padding: 0; }
+  .model-detail-return { padding-block: 28px 56px; }
+  .model-detail-return a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 375px) {
+  .detail-header .process-site-header { gap: 6px; }
+  .detail-header .identity { letter-spacing: .04em; font-size: .74rem; }
+  .detail-header .process-back, .detail-header select { font-size: .75rem; }
+}

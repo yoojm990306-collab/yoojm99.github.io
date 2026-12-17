@@ -67,9 +67,9 @@ export const shotCopy = {
     "Irregular camera movement and the boy’s arm obscuring the wall caused the patch to drift."
 ],
   trackingB: [
-    "구간별로 잘 보이는 벽의 특징을 골라 Planar Tracking을 했습니다. Dissolve로 80프레임까지는 Track A를, 81프레임부터는 Track B를 적용해 Photoshop의 생성형 AI로 보수한 벽 패치와 원래 게시판을 합성했습니다.",
-    "80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を選んでプラナートラッキングを行いました。各区間のトラッキングデータをDissolveでつなぎ、80フレーム目までのTrack Aから81フレーム目以降のTrack Bに切り替えました。その動きに合わせ、Photoshopの生成AIで補修した壁のパッチと元の掲示板を合成しました。",
-    "I split the planar track at frame 80 and chose visible features for each section. I used Dissolve to switch from Track A on frame 80 to Track B on frame 81. I used the motion to place the wall patch I made with Photoshop’s generative AI and composite the original board back in."
+    "구간별로 잘 보이는 벽의 특징을 골라 Planar Tracking을 했습니다. Dissolve로 80프레임까지는 Track A를, 81프레임부터는 Track B를 적용해 보수한 벽 패치와 원래 게시판을 합성했습니다.",
+    "80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を選んでプラナートラッキングを行いました。各区間のトラッキングデータをDissolveでつなぎ、80フレーム目までのTrack Aから81フレーム目以降のTrack Bに切り替えました。その動きに合わせ、補修した壁のパッチと元の掲示板を合成しました。",
+    "I split the planar track at frame 80 and chose visible features for each section. I used Dissolve to switch from Track A on frame 80 to Track B on frame 81. I used the motion to place the repaired wall patch and composite the original board back in."
 ],
   early: ["왼쪽 벽의 벗겨진 페인트와 게시판 위 전선관", "左の壁の塗装の剥がれと掲示板上の配管", "Peeling paint on the left and the conduit above the board"],
   late: ["기존 두 영역에 게시판 오른쪽 아래의 흠집 세 곳 추가", "同じ2か所に掲示板の右下の傷3か所を追加", "The same two regions plus three marks below the right side of the board"],
@@ -122,21 +122,11 @@ export const shotCopy = {
     "顔と手の動く速さが異なるため、顔、首、指、袖をそれぞれ別のロトシェイプに分けました。指が重なったり袖の輪郭が変わったりするフレームでスプラインを調整し、合成用のアルファマットを作成しました。",
     "The head and hands move at different speeds, so I drew separate roto shapes for the face, neck, fingers and sleeves. I refined the splines frame by frame where the fingers overlapped or the sleeves changed shape to build the alpha matte for the composite."
   ],
-  rotoB: [
-    "뒷머리의 가는 가닥은 루마 키와 레드 채널 키를 조합해 살렸습니다. 머리카락과 기둥이 겹쳐 매트가 깜빡이는 구간은 기둥 일부까지 로토로 분리해 경계를 안정시켰습니다.",
-    "後頭部の細い髪はルミナンスキーと赤チャンネルのキーを組み合わせて残しました。髪と柱が重なってマットがちらつく箇所では、柱の一部も含めて切り出し、輪郭を安定させました。",
-    "I combined luminance and red-channel keys to retain fine strands of hair. Where the matte flickered against the column, I included a sliver of the original column in a separate roto shape to stabilize the edge."
-  ],
   color: ["인물과 배경의 색감 조정", "人物と背景の色合わせ", "Matching the subject to the background"],
   colorA: [
-    "새 배경의 빛에 맞춰 Grade로 인물의 밝기를 올리고 ColorCorrect로 채도를 살짝 높였습니다.",
-    "新しい背景の光に合わせて、Gradeで人物を明るくし、ColorCorrectで彩度を少し上げました。",
-    "I used Grade to brighten the subject and ColorCorrect to raise the saturation slightly."
-  ],
-  colorB: [
-    "머리카락과 함께 남긴 기둥은 HueCorrect로 안쪽의 붉은 기를 줄이고 Grade로 바깥쪽을 어둡게 했습니다. 배경의 초점과 그레인도 원본에 맞춰 머리카락 경계가 자연스럽게 이어지도록 했습니다.",
-    "髪と一緒に残した柱は、内側の赤みをHueCorrectで抑え、外側をGradeで暗くしました。背景のピントとグレインも元映像に合わせ、髪の輪郭を背景になじませました。",
-    "On the retained strip of column, I reduced the red cast along the inner edge with HueCorrect and darkened the outer edge with Grade. I matched the background’s defocus and grain to the plate to blend the hairline into the shot."
+    "새 배경의 빛에 맞춰 Grade로 인물의 밝기를 올리고 ColorCorrect로 채도를 살짝 높였습니다. 배경의 초점과 그레인도 원본에 맞춰 머리카락 경계가 자연스럽게 이어지도록 했습니다.",
+    "新しい背景の光に合わせて、Gradeで人物を明るくし、ColorCorrectで彩度を少し上げました。背景のピントとグレインも元映像に合わせ、髪の輪郭を背景になじませました。",
+    "I used Grade to brighten the subject and ColorCorrect to raise the saturation slightly. I matched the background’s defocus and grain to the plate to blend the hairline into the shot."
   ],
   gradePlay: ["색보정 비교 재생", "カラー補正の比較を再生", "Play the color comparison"],
   gradePause: ["색보정 비교 일시 정지", "カラー補正の比較を一時停止", "Pause the color comparison"],

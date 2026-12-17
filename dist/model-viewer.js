@@ -3,7 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=portfolio-139";
+import { loadScene } from "./scene-loader.js?v=portfolio-140";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -332,6 +332,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   const bounds = new Box3();
   const omit = new Set(detail.framingExcludes ?? []);
   model.traverse((object) => {
+    if (detail.frameOnly && !detail.frameOnly.test(object.name)) return;
     if (object.isMesh && !(detail.frameSubjectOnly && detail.wireSources.test(object.name)) && !omit.has(object.name.replace(/\.\d+$/, ""))) {
       bounds.expandByObject(object);
     }
@@ -369,6 +370,28 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     camera.up.set(...renderCamera.up);
     if (Math.abs(vertical) < 0.999) {
       camera.up.multiplyScalar(Math.sqrt(1 - vertical * vertical)).addScaledVector(renderForward, vertical).normalize();
+    }
+  }
+  // On model pages the browser owns vertical swipes. Hold off on rotation
+  // until a horizontal intent is clear, without cancelling native scrolling.
+  if (stage.closest(".model-detail-page")) {
+    const fingers = new Map();
+    let orbiting = false;
+    const passiveCapture = { capture: true, passive: true };
+    canvas.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch") return;
+      fingers.set(event.pointerId, [event.clientX, event.clientY]);
+      orbiting = fingers.size > 1;
+    }, passiveCapture);
+    canvas.addEventListener("pointermove", event => {
+      const start = fingers.get(event.pointerId);
+      if (!start || orbiting) return;
+      const dx = Math.abs(event.clientX - start[0]);
+      if (dx < 6 || dx <= Math.abs(event.clientY - start[1])) event.stopImmediatePropagation();
+      else orbiting = true;
+    }, passiveCapture);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(type, event => fingers.delete(event.pointerId), passiveCapture);
     }
   }
   const controls = new OrbitControls(camera, canvas);
@@ -620,7 +643,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     const source = Boolean((wireGroup && !authored.has(mesh)) || detail.wireSources?.test(mesh.name));
     const ao = mesh.geometry.hasAttribute("color");
     const cutout = material.alphaTest > 0 && material.map;
-    if (wireGroup && cutout && !ao && !maskedClay.has(material)) {
+    if (((wireGroup && !ao) || detail.bakedOcclusion) && cutout && !maskedClay.has(material)) {
       const masked = clay.clone();
       masked.side = material.side;
       masked.map = material.map;

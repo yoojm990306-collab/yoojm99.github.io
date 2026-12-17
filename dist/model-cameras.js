@@ -1,7 +1,7 @@
 // Maya camera poses in glTF coordinates, with their film-gate tangents.
 export const modelCameras = {
-  // Estimated from the portrait still for the reconstructed preview.
-  "candy-machine": { position: [-.049, .365, 2.11], forward: [0, -.14537, -.98938], up: [0, .98938, -.14537], frameTan: [.225, .34714] },
+  // Candy Machine camera fitted to the artist's Maya wire plate using FBX landmarks.
+  "candy-machine": {"position": [-0.23209267, 0.7846479, 1.74032332], "forward": [0.20060909, -0.19424288, -0.96022169], "up": [0.03972423, 0.98095347, -0.19013753], "frameTan": [0.21181982, 0.32680773]},
   "game-controller": {"position": [3.3663979, 1.4972507, 5.9055579], "forward": [-0.4722629, 0.0348995, -0.8807666], "up": [0.0164918, 0.9993908, 0.030757], "frameTan": [0.2358812, 0.3428565]},
   "toy": {"position": [0.6066651, -0.1412655, 0.5168102], "forward": [-0.9363073, -0.0682088, -0.344494], "up": [-0.0640135, 0.9976711, -0.0235524], "frameTan": [0.64, 0.3601778]},
   "tricycle": {"position": [0.1869726, -0.1754204, 1.0560215], "forward": [-0.4142941, 0.0975829, -0.9048967], "up": [0.0406219, 0.9952274, 0.0887259], "frameTan": [0.2843035, 0.1599997]},

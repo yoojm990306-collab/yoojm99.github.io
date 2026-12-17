@@ -31,7 +31,7 @@ if (projectId === "hangar") {
   const { createPrecomp } = await import("./precomp.js?v=137");
   updateBreakdown = createPrecomp(breakdownStages);
 } else {
-  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=137");
+  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=143");
   updateBreakdown = createShotBreakdown(breakdownStages, projectId);
   const variant = new URLSearchParams(location.search).get("face");
   if (projectId === "de-aging" && ["motion", "focus", "matte"].includes(variant)) {

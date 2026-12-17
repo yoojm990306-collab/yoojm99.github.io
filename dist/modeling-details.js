@@ -33,26 +33,21 @@ export const modelingDetails = {
     direction: [0.73692, 0.15305, 0.65842], framingExcludes: ["PapersShape", "DeskShape"],
     shadows: { size: 1536, direction: [0.84, 1, 0.48], intensity: 2.18, radius: 0.71, bias: -0.000023, normalBias: 0.00048, skipGlass: true }
   },
-  "candy-machine": { frame: [1050, 1620], wire: "candy-machine-wire.webp",
-    scene: "candy-scene.glb.gz?v=120", edges: "candy-edges.glb.gz?v=122", textured: true,
-    reconstructed: true, wireSources: /^Source_(?:Bottle|Merlot|Foil|WineLabel)$/, mobileTextureLimit: 1024, textureExposure: .95,
-    framingExcludes: ["walnut", "wall", "portrait", "gold", "poster", "paper", "book", "Jar1", "bronze",
-      "Jar0", "label0", "label2", "label1", "Jar2", "opal", "pewter", "enamel", "JarCandy", "CoffeeCandy", "Bottle", "Merlot", "Foil", "WineLabel"].map(name => "Source_" + name),
-    environment: "candy-window.hdr", bakedOcclusion: true, textureAnisotropy: 4,
-    studioFill: { env: .43, fill: .48, rim: .35, colors: ["#fff1d7", "#ffd298", "#ffdfac"] },
-    textureStudio: { intensity: .69, key: 2.54, rim: 1.04, bounce: .18, fill: .37 },
-    shadows: { size: 1536, direction: [.54, .82, 1], intensity: 2.45, radius: 1.04, normalBias: .00065, bias: -.00004, skipGlass: true },
+  "candy-machine": {
+    // Original FBX surfaces and their polygon boundaries share vertex buffers.
+    frame: [1050, 1620], wire: "candy-machine-wire.webp", scene: "candy-scene.glb.gz?v=140",
+    textured: true, wireSources: /^Source_/, mobileTextureLimit: 1024, textureExposure: .98,
+    framingExcludes: ["wall", "ground"],
+    frameOnly: /^(?:body|bolts|dial|dial_body|entrance|eyeball.*|glass|lid|lower_metal|upper_metal|metal_cage|ornaments|skeleton|skeleton_eyes|machine_book)$/,
+    environment: "candy-studio.hdr", bakedOcclusion: true, textureAnisotropy: 6,
+    studioFill: { env: .43, fill: .48, rim: .35, colors: ["#ffefd9", "#ffdaae", "#ffdfac"] },
+    textureStudio: { intensity: .72, key: 2.30, rim: .85, bounce: .19, fill: .38 },
+    shadows: { size: 2048, direction: [.43, .60, 1], radius: 1.05, normalBias: .00055, bias: -.000035, skipGlass: true },
     finishMaterial(material) {
-      // Keep the glass clear through the centre and reflect the window cards
-      // towards the rim. Darken distant props outside the main pool of light.
-      if (material.transparent) material.depthWrite = false;
-      if (material.name === "Bottle") {
-        material.depthWrite = true;
-        material.roughness = .18;
-      }
-      const pearl = material.name === "opal";
-      const parchment = material.name.startsWith("label");
-      if (pearl) material.depthWrite = true;
+      // Preserve the glass textures and add view-dependent window reflections.
+      const pearl = material.name === "pearl";
+      const parchment = /^(?:book|books|tag)/.test(material.name);
+      if (material.transparent) material.depthWrite = pearl;
       material.customProgramCacheKey = () => pearl ? "opal" : parchment ? "parchment"
         : material.transparent ? "apothecary-glass" : "apothecary-solid";
       material.onBeforeCompile = shader => {
@@ -71,7 +66,7 @@ export const modelingDetails = {
           float pane = smoothstep(.81,.96,dot(highlight,normalize(vec3(.33,.66,.65))));
           outgoingLight = totalDiffuse * (.49 + .45 * tint) + totalSpecular * 1.55
             + (.07 + .21 * edge) * tint + pane * vec3(.86,.84,.96);
-          diffuseColor.a = .57 + edge * .31 + .12 * pane;
+          diffuseColor.a = .69 + edge * .22 + .09 * pane;
         ` : material.transparent ? `
           float peak = max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b));
           float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);
@@ -81,9 +76,9 @@ export const modelingDetails = {
         ` : "";
         shader.fragmentShader = varying + shader.fragmentShader.replace(
           "#include <opaque_fragment>", finish + `
-          vec3 pool = (vCandyWorld - vec3(0., .03, .055)) * vec3(2.55, 1.26, 1.95);
+          vec3 pool = (vCandyWorld - vec3(.15, .38, .12)) * vec3(2.10, 1.35, 1.60);
           float warmth = exp(-dot(pool, pool));
-          outgoingLight *= mix(vec3(.54, .46, .355), vec3(1.13, 1.08, .99), warmth);
+          outgoingLight *= mix(vec3(.48, .386, .27), vec3(1.21, 1.14, .98), warmth);
           ${pearl ? "outgoingLight *= vec3(1.35, 1.95, 2.75);" : ""}
           ${parchment ? "outgoingLight *= vec3(1.14, 1.18, 1.24);" : ""}
           #include <opaque_fragment>`

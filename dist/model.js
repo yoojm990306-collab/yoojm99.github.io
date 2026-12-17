@@ -1,9 +1,9 @@
 import { index, work, image } from "./model-entry.js?v=139";
-import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
+import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-touch-v2";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v3";
-import { modelingDetails } from "./modeling-details.js?v=portfolio-139";
-import { modelCameras } from "./model-cameras.js?v=138";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-139";
+import { modelingDetails } from "./modeling-details.js?v=portfolio-140";
+import { modelCameras } from "./model-cameras.js?v=140";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-140";
 
 applyLanguage();
 
@@ -21,12 +21,13 @@ document.querySelector("#model-detail-count").textContent = `${String(index + 1)
 const detail = modelingDetails[work.id];
 const breakdown = document.querySelector("#model-breakdown");
 const wireAlt = { ko: "와이어프레임", en: "wireframe", ja: "ワイヤーフレーム" };
-let wire, stillMode;
+let wire, stillMode, needsWebGL;
 function enableStills(stage) {
   // In place of a failed WebGL panel, let the existing wire shot switch
   // between the full-sized render and the artist's original wire image.
   const viewer = stage.closest("section");
   const heading = viewer.querySelector(".model-viewer-heading");
+  const alignFallback = location.hash === "#model-viewer-title" && heading.getBoundingClientRect().top < innerHeight;
   const note = viewer.querySelector(".model-viewer-help");
   note.removeAttribute("data-i18n");
   heading.querySelector("h2").textContent = "Render / Wireframe";
@@ -54,7 +55,8 @@ function enableStills(stage) {
   section.querySelector("h2").replaceWith(heading);
   section.append(note);
   viewer.remove();
-  display("wire");
+  display(location.hash === "#model-viewer-title" ? "texture" : "wire");
+  if (alignFallback) heading.scrollIntoView({ block: "start", behavior: "instant" });
 }
 if (detail) {
   const [width, height] = detail.frame;
@@ -67,6 +69,7 @@ if (detail) {
     frame.style.setProperty("--model-frame", `${width} / ${height}`);
   }
   const stage = breakdown.querySelector("[data-scene-stage]");
+  stage.style.setProperty("--view-ratio", `${width} / ${height}`);
   if (detail.scene) {
     localize(breakdown);
     const progress = createSceneProgress(stage);
@@ -75,7 +78,9 @@ if (detail) {
       try {
         await startViewer(stage, stage.parentElement, detail, modelCameras[work.id], progress);
         progress.update(100);
-      } catch {
+      } catch (error) {
+        needsWebGL = error.message === "WebGL2 unavailable";
+        if (!needsWebGL) console.warn("3D viewer could not start", error);
         enableStills(stage);
       } finally {
         progress.hide();
@@ -103,7 +108,11 @@ function refresh() {
     breakdown.querySelector("#model-viewer-title").textContent = titles[lang] ?? titles.en;
   }
   if (stillMode) {
-    const fallback = {
+    const fallback = needsWebGL ? {
+      ko: "이 브라우저에서는 WebGL 2를 사용할 수 없어 렌더와 와이어 이미지를 표시합니다.",
+      ja: "このブラウザーではWebGL 2が使えないため、レンダリング画像とワイヤーフレーム画像を表示します。",
+      en: "WebGL 2 is unavailable in this browser. You can switch between the render and the wireframe."
+    } : {
       ko: "이 환경에서는 렌더와 와이어 이미지를 전환해 볼 수 있습니다.",
       ja: "この環境ではレンダリング画像とワイヤーフレーム画像を切り替えて表示できます。",
       en: "In this browser, switch between the render and wireframe stills."

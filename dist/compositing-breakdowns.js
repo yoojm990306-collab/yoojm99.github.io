@@ -1,5 +1,5 @@
 import { roomStudy } from "./room-study.js?v=126";
-import { shotCopy } from "./shot-copy.js?v=134";
+import { shotCopy } from "./shot-copy.js?v=143";
 import { localize } from "./locale.js?v=contact-layout-137";
 import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-123";
 
@@ -15,7 +15,7 @@ function chapter(n, id, title, media) {
     <header class="hg-intro${study ? " case-heading" : ""}">
       <div><p class="eyebrow">0${n} &nbsp; / &nbsp; ${span(id)}</p>
         <h3 lang="en" id="hg-${id}">${title}</h3></div>
-      ${study ? `<div class="solve">${finding("Problem",id+"Problem",id+"A")}${finding("Solution",id+"Solution",id+"B")}</div>` : `<div><p data-shot="${id}A"></p><p data-shot="${id}B"></p></div>`}
+      ${study ? `<div class="solve">${finding("Problem",id+"Problem",id+"A")}${finding("Solution",id+"Solution",id+"B")}</div>` : `<div><p data-shot="${id}A"></p>${shotCopy[id+"B"] ? `<p data-shot="${id}B"></p>` : ""}</div>`}
     </header>
     ${media}
   </section>`;

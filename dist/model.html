@@ -8,9 +8,10 @@
   <title>3D Modeling — Ja Min Yu</title>
   <link rel="stylesheet" href="./styles.css?v=film-loader-1">
   <link rel="stylesheet" href="./detail-header.css?v=136">
+  <link rel="stylesheet" href="./model-mobile.css?v=140">
   <link rel="modulepreload" href="./modeling-data.js?v=modeling-collection-v3">
   <script type="module" src="./model-entry.js?v=139"></script>
-  <script type="module" src="./model.js?v=139"></script>
+  <script type="module" src="./model.js?v=141"></script>
 </head>
 <body class="model-detail-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -85,7 +86,10 @@
           <p class="model-viewer-status" data-scene-error role="status" data-i18n="stationeryError" hidden>이 브라우저에서 3D 모델을 표시할 수 없어요.</p>
           <p class="model-viewer-status model-viewer-mode-status" data-mode-error role="status" data-i18n="stationeryModeError" hidden>보기 모드를 불러오지 못했어요. 다시 선택해서 재시도할 수 있어요.</p>
         </div>
-        <p id="model-viewer-help" class="model-viewer-help" data-i18n="stationeryControls">드래그해서 회전 · 휠을 누른 채 드래그해서 이동 · 클릭 후 스크롤하거나 두 손가락으로 확대·축소</p>
+        <p id="model-viewer-help" class="model-viewer-help">
+          <span data-i18n="stationeryControls">드래그해서 회전 · 휠을 누른 채 드래그해서 이동 · 클릭 후 스크롤하거나 두 손가락으로 확대·축소</span>
+          <span data-i18n="stationeryTouch">좌우로 밀어 회전 · 두 손가락으로 확대하거나 이동</span>
+        </p>
         <p class="model-viewer-note" data-texture-note data-i18n="stationeryTextureNote" hidden>Maya 씬의 UV에 원본 텍스처를 적용한 실시간 뷰입니다.</p>
       </section>
     </template>
