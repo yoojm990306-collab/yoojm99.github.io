@@ -1,8 +1,79 @@
-import { modelSizes } from "./model-sizes.js?v=frame-4";
+import { modelSizes } from "./model-sizes.js?v=portfolio-104";
 
-// Report real download progress, leaving the last part for decoding and parsing.
-// Some hosts send the gzip bytes as-is, others decompress before we see them.
-export async function loadScene(loader, url, refresh = false, report = () => {}) {
+function modelURL(name) {
+  return new URL("./assets/modeling/" + name, import.meta.url);
+}
+
+// Start the active viewer while the visitor reads the preceding shot or render.
+// A small margin on metered links avoids pulling in a distant second viewer.
+export function whenApproaching(stage, start, distance = 1100) {
+  if (!("IntersectionObserver" in window)) return void start();
+  const net = navigator.connection;
+  const limit = net?.saveData || /2g/.test(net?.effectiveType) ? 180 : distance;
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    void start();
+  }, { rootMargin: "240px 0px " + limit + "px" });
+  observer.observe(stage);
+}
+
+// Check the actual response bytes. Some servers already unpack GLB files,
+// even when the URL ends in .gz and Content-Length is the compressed size.
+async function downloadScene(url, refresh, report) {
+  const response = await fetch(url, refresh ? { cache: "reload" } : {});
+  if (!response.ok) throw new Error("Scene request failed (" + response.status + ")");
+  const reader = response.body?.getReader();
+  const header = new Uint8Array(12);
+  const prefix = [];
+  let count = 0;
+  if (reader) {
+    while (count < header.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      header.set(value.subarray(0, header.length - count), count);
+      prefix.push(value);
+      count += value.byteLength;
+    }
+  } else {
+    const value = new Uint8Array(await response.arrayBuffer());
+    header.set(value.subarray(0, header.length));
+    prefix.push(value);
+    count = value.byteLength;
+  }
+  if (count < 12) throw new Error("Incomplete scene response");
+  const zipped = header[0] === 0x1f && header[1] === 0x8b;
+  const total = zipped
+    ? Number(response.headers.get("Content-Length")) || modelSizes[url.pathname.split("/").pop()]
+    : new DataView(header.buffer).getUint32(8, true);
+  let received = 0;
+  function forward(controller, bytes) {
+    received += bytes.byteLength;
+    if (total) report(.82 * Math.min(1, received / total));
+    controller.enqueue(bytes);
+  }
+  // Stream directly into the inflater instead of buffering a second full Blob.
+  const stream = new ReadableStream({
+    start(controller) { for (const chunk of prefix) forward(controller, chunk); },
+    async pull(controller) {
+      if (!reader) return controller.close();
+      const { done, value } = await reader.read();
+      if (done) return controller.close();
+      forward(controller, value);
+    },
+    cancel(reason) { return reader?.cancel(reason); }
+  });
+  const decoded = zipped ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
+  const bytes = await new Response(decoded).arrayBuffer();
+  const view = new DataView(bytes);
+  if (bytes.byteLength < 12 || view.getUint32(0, true) !== 0x46546c67 || view.getUint32(8, true) !== bytes.byteLength) {
+    throw new Error("Incomplete GLB");
+  }
+  report(.89);
+  return bytes;
+}
+
+export async function loadScene(loader, url, refresh = false, report = () => {}, prepared) {
   if (!url.pathname.endsWith(".glb.gz")) {
     const result = await loader.loadAsync(url.href, ({ loaded, total }) => {
       if (total) report(.82 * Math.min(1, loaded / total));
@@ -10,37 +81,40 @@ export async function loadScene(loader, url, refresh = false, report = () => {})
     report(1);
     return result;
   }
-  const response = await fetch(url, refresh ? { cache: "reload" } : {});
-  if (!response.ok) throw new Error("Scene request failed (" + response.status + ")");
-
-  let payload;
-  if (response.body && typeof TransformStream !== "undefined") {
-    let total = Number(response.headers.get("Content-Length")) || modelSizes[url.pathname.split("/").pop()];
-    let received = 0;
-    const stream = response.body.pipeThrough(new TransformStream({
-      transform(chunk, controller) {
-        // Uncompressed GLB headers include their own uncompressed byte length.
-        if (!received && chunk.length >= 12 && chunk[0] === 0x67 && chunk[1] === 0x6c) {
-          total = new DataView(chunk.buffer, chunk.byteOffset, 12).getUint32(8, true);
-        }
-        received += chunk.byteLength;
-        if (total) report(.82 * Math.min(1, received / total));
-        controller.enqueue(chunk);
-      }
-    }));
-    payload = await new Response(stream).blob();
-  } else {
-    payload = await response.blob();
-  }
-  report(.82);
-  const header = new Uint8Array(await payload.slice(0, 2).arrayBuffer());
-  const bytes = header[0] === 0x1f && header[1] === 0x8b
-    ? await new Response(payload.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
-    : await payload.arrayBuffer();
-  report(.89);
+  const bytes = await (prepared ?? downloadScene(url, refresh, report));
   const result = await loader.parseAsync(bytes, new URL(".", url).href);
   report(1);
   return result;
+}
+
+// Keep each transfer local to its viewer. Start the scene and optional second
+// file alongside the JS engine. Never fetch other works or wire-only geometry.
+export async function startViewer(stage, viewer, detail, camera, progress) {
+  // Reuse this very context in Three.js. A browser without WebGL2 should
+  // never have to download an engine and scene it cannot display.
+  const surface = document.createElement("canvas");
+  if (!surface.getContext("webgl2", { alpha: true, antialias: true })) {
+    throw new Error("WebGL2 unavailable");
+  }
+  const engine = import("./model-viewer.js?v=portfolio-104");
+  const urls = [detail.scene, detail.extraScene].filter(Boolean).map(modelURL);
+  const weights = urls.map(url => modelSizes[url.pathname.split("/").pop()] || 1);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const loaded = weights.map(() => 0);
+  const jobs = urls.map((url, i) => {
+    const report = fraction => {
+      loaded[i] = Math.max(loaded[i], weights[i] * fraction);
+      progress.update(3 + 80 * loaded.reduce((a, b) => a + b, 0) / total);
+    };
+    const transfer = fraction => report(detail.laundryStudio ? .97 * fraction : fraction);
+    const prepared = url.pathname.endsWith(".glb.gz") ? downloadScene(url, false, transfer) : null;
+    // loadScene awaits this promise once the module is ready, including on retry.
+    prepared?.catch(() => {});
+    return { url, prepared, transfer, report };
+  });
+  const { showModelScene } = await engine;
+  progress.update(3);
+  return showModelScene(stage, viewer, detail, camera, progress, jobs, surface);
 }
 
 // A request can outlive a mode switch. Only the current operation may move the

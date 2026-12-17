@@ -1,8 +1,8 @@
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
-import { modelingDetails } from "./modeling-details.js?v=wire-5";
+import { modelingDetails } from "./modeling-details.js?v=portfolio-104";
 import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
-import { createSceneProgress } from "./scene-loader.js?v=film-loader-1";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
 
 applyLanguage();
 
@@ -28,7 +28,41 @@ document.querySelector("#model-detail-count").textContent = `${String(index + 1)
 const detail = modelingDetails[work.id];
 const breakdown = document.querySelector("#model-breakdown");
 const wireAlt = { ko: "와이어프레임", en: "wireframe", ja: "ワイヤーフレーム" };
-let wire;
+let wire, stillMode;
+function enableStills(stage) {
+  // In place of a failed WebGL panel, let the existing wire shot switch
+  // between the full-sized render and the artist's original wire image.
+  const viewer = stage.closest("section");
+  const heading = viewer.querySelector(".model-viewer-heading");
+  const note = viewer.querySelector(".model-viewer-help");
+  note.removeAttribute("data-i18n");
+  heading.querySelector("h2").textContent = "Render / Wireframe";
+  heading.querySelector("[data-reset-view]").remove();
+  heading.querySelector('[data-scene-mode="clay"]').remove();
+  const render = heading.querySelector('[data-scene-mode="texture"]');
+  render.removeAttribute("data-i18n");
+  render.textContent = "Render";
+  const controls = heading.querySelectorAll("[data-scene-mode]");
+  const wireURL = wire.src;
+  const display = mode => {
+    stillMode = mode;
+    wire.src = mode === "wire" ? wireURL : image.src;
+    for (const button of controls) {
+      button.setAttribute("aria-pressed", String(button.dataset.sceneMode === mode));
+    }
+    refresh();
+  };
+  for (const button of controls) {
+    button.disabled = false;
+    button.addEventListener("click", () => display(button.dataset.sceneMode));
+  }
+  const section = wire.closest("section");
+  section.setAttribute("aria-labelledby", "model-viewer-title");
+  section.querySelector("h2").replaceWith(heading);
+  section.append(note);
+  viewer.remove();
+  display("wire");
+}
 if (detail) {
   const [width, height] = detail.frame;
   breakdown.append(document.querySelector("#model-breakdown-template").content.cloneNode(true));
@@ -46,26 +80,15 @@ if (detail) {
     const loadViewer = async () => {
       progress.start();
       try {
-        const { showModelScene } = await import("./model-viewer.js?v=wire-5");
-        progress.update(3);
-        await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id], progress);
+        await startViewer(stage, stage.parentElement, detail, modelCameras[work.id], progress);
         progress.update(100);
       } catch {
-        stage.querySelector("[data-scene-error]").hidden = false;
+        enableStills(stage);
       } finally {
         progress.hide();
       }
     };
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        void loadViewer();
-      }, { rootMargin: "240px" });
-      observer.observe(stage);
-    } else {
-      void loadViewer();
-    }
+    whenApproaching(stage, loadViewer, 1550);
   } else {
     stage.closest("section").remove();
   }
@@ -82,7 +105,15 @@ function refresh() {
   const lang = document.documentElement.lang;
   intro.textContent = modelingText(work, lang);
   intro.hidden = !intro.textContent;
-  if (wire) wire.alt = `${work.title} · ${wireAlt[lang] ?? wireAlt.en}`;
+  if (stillMode) {
+    const fallback = {
+      ko: "이 환경에서는 렌더와 와이어 이미지를 전환해 볼 수 있습니다.",
+      ja: "この環境ではレンダリング画像とワイヤーフレーム画像を切り替えて表示できます。",
+      en: "In this browser, switch between the render and wireframe stills."
+    };
+    breakdown.querySelector(".model-viewer-help").textContent = fallback[lang] ?? fallback.en;
+  }
+  if (wire) wire.alt = stillMode === "texture" ? work.title : `${work.title} · ${wireAlt[lang] ?? wireAlt.en}`;
   for (const link of back) link.href = `./index.html?model=${encodeURIComponent(work.id)}&lang=${lang}#modeling`;
   identity.href = `./index.html?lang=${lang}#about`;
   setNeighbor(previous, previousWork, translate("modelPrevious", "이전 작품"), lang);

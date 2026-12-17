@@ -1,6 +1,6 @@
-import { shotCopy } from "./shot-copy.js?v=removing-102";
+import { shotCopy } from "./shot-copy.js?v=portfolio-104";
 import { localize } from "./locale.js?v=contact-layout-v1";
-import { createSceneProgress } from "./scene-loader.js?v=film-loader-1";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
 
 const folder = "./assets/compositing-process/";
 const span = key => `<span data-shot="${key}"></span>`;
@@ -46,7 +46,10 @@ const shapes = [
 function regions(later) {
   const key = later ? "late" : "early";
   return `<figure class="shot-${key}">
-    <figcaption><b>${later ? "80–121 F" : "01–80 F"}</b>${span(key)}</figcaption>
+    <figcaption>
+      <strong class="track-label" lang="en">Track ${later ? "B" : "A"}<small>${later ? "80–121 F" : "01–80 F"}</small></strong>
+      ${span(key)}
+    </figcaption>
     <svg viewBox="105 0 1056 1080" aria-hidden="true">
       <image href="${folder}plane.webp" x="105" width="1056" height="1080"/>
       <path d="${shapes.slice(0,2).join(' ')}" stroke="#ffd495" stroke-width="4" fill="#f7c16f" fill-opacity=".23"/>
@@ -65,8 +68,8 @@ function trackingFlow() {
   return `<div class="shot-strip shot-tracks">${regions(false)}${regions(true)}</div>
     <div class="track-flow" lang="en" aria-hidden="true">
       <div class="track-pins">
-        <div><b>A</b> CornerPin</div>
-        <div><b>B</b> CornerPin</div>
+        <div>CornerPin2D <span>Stabilize</span></div>
+        <div>CornerPin2D <span>Stabilize</span></div>
       </div>
       <div class="track-join">
         <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke-width="2">
@@ -252,6 +255,12 @@ function mountLightReferences(root) {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 }
 
+function processLoop(file) {
+  return `<video class="hg-loop" muted playsinline loop preload="metadata" tabindex="0" role="button"
+    aria-keyshortcuts="Space Enter" width="1280" height="720"
+    poster="${folder}${file}.webp?v=104" src="${folder}${file}.mp4?v=104"></video>`;
+}
+
 const chapters = {
   laundromat: () =>
     chapter(1, "model", "3D Modeling", '<div data-laundry></div>') +
@@ -262,11 +271,9 @@ const chapters = {
     chapter(2, "shadow", "Shadow Recovery", wipe("flat","shadows","896/560") + shadowSteps()),
   "de-aging": () =>
     chapter(1, "face", "Face Map", patchPair()) +
-    chapter(2, "beauty", "Facial Patch & Beauty Retouch", strip(["neck","skin","lines","contour"], "shot-beauty")),
+    chapter(2, "beauty", "Facial Patch & Beauty Retouch", processLoop("beauty") + strip(["neck","skin","lines","contour"], "shot-beauty")),
   roto: () =>
-    chapter(1, "roto", "Rotoscoping",
-      `<video class="hg-loop" muted playsinline loop preload="metadata" tabindex="0" role="button"
-        width="1280" height="720" poster="${folder}spline.webp" src="${folder}spline.mp4"></video>`) +
+    chapter(1, "roto", "Rotoscoping", processLoop("spline")) +
     chapter(2, "color", "Color Matching", wipe("street","final","16/9","source","replaced"))
 };
 
@@ -311,24 +318,16 @@ function mountLaundry(slot) {
   async function load() {
     progress.start();
     try {
-      const [{modelingDetails},{modelCameras},{showModelScene}] = await Promise.all([
-        import("./modeling-details.js?v=wire-5"), import("./model-cameras.js?v=modeling-collection-v2"),
-        import("./model-viewer.js?v=wire-5")
+      const [{modelingDetails},{modelCameras}] = await Promise.all([
+        import("./modeling-details.js?v=portfolio-104"), import("./model-cameras.js?v=modeling-collection-v2")
       ]);
-      progress.update(3);
-      await showModelScene(stage, viewer, modelingDetails.laundry, modelCameras.laundry, progress);
+      await startViewer(stage, viewer, modelingDetails.laundry, modelCameras.laundry, progress);
       progress.update(100);
     } catch {
       showStill(viewer, stage);
     } finally { progress.hide(); }
   }
-  if (!("IntersectionObserver" in window)) return void load();
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    void load();
-  }, {rootMargin:"240px"});
-  observer.observe(stage);
+  whenApproaching(stage, load);
 }
 
 export function createShotBreakdown(root, id) {
@@ -353,17 +352,30 @@ export function createShotBreakdown(root, id) {
     toggleGuides.dataset.shot = show ? "hideAreas" : "showAreas";
     toggleGuides.textContent = t(toggleGuides.dataset.shot);
   });
-  const clipLabel = () => clip?.setAttribute("aria-label",t(clip.paused ? "play" : "pause"));
+  const clipLabel = () => clip?.setAttribute("aria-label",
+    t((id === "de-aging" ? "beauty" : "") + (clip.paused ? "play" : "pause")));
   if (clip) {
-    clip.playbackRate = .6;
+    // Give each short face wipe time to read. The spline check runs at source speed.
+    clip.defaultPlaybackRate = clip.playbackRate = id === "de-aging" ? .65 : 1;
+    let enabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visible = !("IntersectionObserver" in window);
+    const sync = () => {
+      if (enabled && visible && !document.hidden) clip.play().catch(clipLabel);
+      else clip.pause();
+    };
     clip.addEventListener("play", clipLabel);
     clip.addEventListener("pause", clipLabel);
-    const toggle = () => clip.paused ? clip.play().catch(clipLabel) : clip.pause();
+    const toggle = () => { enabled = clip.paused; sync(); };
     clip.addEventListener("click", toggle);
     clip.addEventListener("keydown", event => {
       if (event.key===" " || event.key==="Enter") { event.preventDefault(); toggle(); }
     });
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) clip.play().catch(clipLabel);
+    document.addEventListener("visibilitychange", sync);
+    if (visible) sync();
+    else new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(clip);
   }
   return lang => {
     langIndex = {ko:0,ja:1,en:2}[lang] ?? 0;

@@ -25,8 +25,15 @@
 .shot-strip b { font: 500 .84rem/1.5 "Courier New", monospace; color: var(--accent); }
 .shot-strip b { white-space: nowrap; margin-right: 12px; }
 .shot-tracks figure { display: flex; flex-direction: column; }
-.shot-tracks figcaption { display: flex; align-items: baseline; margin: 0 0 14px; }
-.shot-tracks b { font-weight: 700; }
+.shot-tracks figcaption { margin: 0 0 14px; }
+.track-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 12px 16px; margin-bottom: 12px; border-radius: 4px;
+  background: var(--track-a); color: #151514; font-size: 1.05rem;
+  font-weight: 720; line-height: 1.2; letter-spacing: -.02em;
+}
+.shot-late .track-label { background: var(--track-b); }
+.track-label small { font: bold .82rem/1.2 "Courier New", monospace; letter-spacing: 0; }
 .shot-tracks svg { margin-top: auto; }
 .shots [data-laundry] h4 span { font-size: .73rem; }
 .shot-face { row-gap: 0; align-items: start; }
@@ -58,7 +65,8 @@
 @media (max-width: 700px) {
   .shot-beauty { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 26px; }
   .shot-tracks figcaption { display: block; font-size: .81rem; }
-  .shot-tracks b { display: block; margin: 0 0 5px; }
+  .track-label { padding: 10px 8px; font-size: .85rem; margin-bottom: 9px; flex-wrap: wrap; }
+  .track-label small { font-size: .65rem; }
   .shot-tracks svg { overflow: hidden; }
   .shot-tracks path { stroke-width: 7; }
   .shots .shot-note-line { font-size: .79rem; }
@@ -71,8 +79,6 @@
 /* Planar regions feed two CornerPins. The short vertical tick marks
    the cut in their shared, frame-proportional output. */
 .shot-tracks, .track-flow { --track-a: #ffd495; --track-b: #89ead6; }
-.shot-tracks .shot-early b { color: var(--track-a); }
-.shot-tracks .shot-late b { color: var(--track-b); }
 .track-flow {
   --join-height: 40px;
   --stem: 23px;
@@ -84,7 +90,7 @@
   position: relative; text-align: center; padding-top: var(--stem); color: var(--track-a);
 }
 .track-pins > div + div { color: var(--track-b); }
-.track-pins b { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; margin-right: 2px; }
+.track-pins span { font-weight: normal; color: var(--ink); margin-left: 4px; }
 .track-pins > div::before, .track-pins > div::after { content: ""; position: absolute; left: 50%; }
 .track-pins > div::before { top: 0; height: calc(var(--stem) - 7px); border-left: 1px solid; }
 .track-pins > div::after {
@@ -115,7 +121,7 @@
 .track-output b { font-size: 1rem; }
 @media (max-width: 700px) {
   .track-flow { --join-height: 34px; --stem: 19px; font-size: .72rem; }
-  .track-pins b { padding: 1px 3px; margin: 0; }
+  .track-pins span { display: block; margin: 4px 0 0; }
   .track-join { font-size: .85rem; gap: 6px; padding: 0 12px; }
   .track-output > div { height: 30px; padding: 0 6px; font-size: clamp(.6rem, 2.9vw, .73rem); }
   .track-output b { display: none; }

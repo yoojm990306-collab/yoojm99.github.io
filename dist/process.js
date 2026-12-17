@@ -26,10 +26,10 @@ const breakdownSection = document.querySelector("#compositing-breakdown");
 const breakdownStages = document.querySelector("#compositing-breakdown-stages");
 let updateBreakdown;
 if (projectId === "hangar") {
-  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=studio-98");
+  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=portfolio-104");
   updateBreakdown = createHangarBreakdown(breakdownStages);
 } else if (!isTool) {
-  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=removing-102");
+  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=portfolio-104");
   updateBreakdown = createShotBreakdown(breakdownStages, projectId);
 }
 if (updateBreakdown) document.querySelector(".shot-notes").remove();
@@ -158,7 +158,9 @@ updateLanguage();
 onLanguageChange(updateLanguage);
 
 // These chapters are mounted asynchronously, after native fragment navigation.
-if (updateBreakdown && /^#hg-[a-z-]+$/.test(location.hash)) {
-  const section = document.getElementById(location.hash.slice(1))?.closest("section");
-  requestAnimationFrame(() => section?.scrollIntoView({block: "start"}));
+if (updateBreakdown && /^#(hg-[a-z-]+|wipe-lens|wipe-glass)$/.test(location.hash)) {
+  const anchor = document.getElementById(location.hash.slice(1));
+  const target = location.hash === "#hg-layers" ? anchor?.closest("figure")
+    : location.hash.startsWith("#wipe-") ? anchor : anchor?.closest("section");
+  requestAnimationFrame(() => target?.scrollIntoView({block: "start"}));
 }

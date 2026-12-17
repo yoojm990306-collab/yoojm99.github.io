@@ -3,7 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=frame-4";
+import { loadScene } from "./scene-loader.js?v=portfolio-104";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -16,12 +16,11 @@ async function embeddedEnvironment(gltf, view) {
   }
 }
 
-export async function showModelScene(stage, viewer, detail, renderCamera, progress) {
-  const renderer = new WebGLRenderer({ antialias: true });
+export async function showModelScene(stage, viewer, detail, renderCamera, progress, jobs, surface) {
+  const renderer = new WebGLRenderer({ canvas: surface, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 0.94;
-  const modelUrl = new URL(`./assets/modeling/${detail.scene}`, import.meta.url);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   progress.update(5);
   let environmentLoad = detail.environment
@@ -29,18 +28,14 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     : null;
   let model;
   try {
-    const loadPart = async (url, extra = false) => {
-      // Reserve the last 17% for environment, materials and the first frame.
-      // The two laundry files are similar in size and are loaded in sequence.
-      const start = extra ? 44 : 5;
-      const span = detail.extraScene ? 39 : 78;
-      const report = fraction => progress.update(start + span * fraction);
-      if (!detail.laundryStudio) return loadScene(loader, url, false, report);
+    const loadPart = async (job, index) => {
+      const { url, transfer, report } = job;
+      if (!detail.laundryStudio) return loadScene(loader, url, false, transfer, job.prepared);
       const { prepareLaundry } = await import("./laundry-materials.js?v=wire-5");
       for (const refresh of [false, true]) {
         try {
-          const part = await loadScene(loader, url, refresh, fraction => report(.97 * fraction));
-          await prepareLaundry(part, extra);
+          const part = await loadScene(loader, url, refresh, transfer, refresh ? null : job.prepared);
+          await prepareLaundry(part, index > 0);
           report(1);
           return part;
         } catch (error) {
@@ -49,15 +44,10 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
         }
       }
     };
-    const gltf = await loadPart(modelUrl);
+    const [gltf, extra] = await Promise.all(jobs.map(loadPart));
+    jobs.length = 0;
     model = gltf.scene;
-    // Restore the separately exported, original Cosmos proxy geometry while
-    // retaining the Maya authored scene, its materials, and camera exactly.
-    if (detail.extraScene) {
-      const extraUrl = new URL(`./assets/modeling/${detail.extraScene}`, import.meta.url);
-      const extra = await loadPart(extraUrl, true);
-      (model.getObjectByName("Laundry_Source_G") ?? model).add(extra.scene);
-    }
+    if (extra) (model.getObjectByName("Laundry_Source_G") ?? model).add(extra.scene);
     const view = model.userData.environmentView;
     if (Number.isInteger(view)) {
       environmentLoad = embeddedEnvironment(gltf, view).catch((error) => {
@@ -97,11 +87,17 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     }
     environmentMap.dispose();
   }
-  if (!scene.environment) {
+  // A texture-only reflection probe has no use for the clay light rig until
+  // the visitor switches modes. Generate the same neutral map on first use.
+  function studioMap(generator) {
     const studio = new RoomEnvironment();
-    scene.environment = pmrem.fromScene(studio, 0.04, 0.1, 100, { size: 128 }).texture;
-    scene.environmentIntensity = 0.43;
+    const map = generator.fromScene(studio, 0.04, 0.1, 100, { size: 128 }).texture;
     studio.dispose();
+    return map;
+  }
+  if (!scene.environment) {
+    if (!reflectionProbe) scene.environment = studioMap(pmrem);
+    scene.environmentIntensity = 0.43;
   }
   // Bake the artist's reflection-only cards once, at the windshield. Never
   // include them in the orbit bounds, the main view, or the wireframe.
@@ -330,10 +326,6 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   let queued = false;
   const paint = () => {
     if (canvas.hidden || queued) return;
-    if (!cards && !detail.batchOrbit) {
-      renderer.render(scene, camera);
-      return;
-    }
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
@@ -627,7 +619,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     }
   });
   const defaultExposure = renderer.toneMappingExposure;
-  const neutralStudio = scene.environment;
+  let neutralStudio = scene.environment;
   const textureEnvironment = scene.environmentIntensity;
   const setMode = async (mode, showStatus = true) => {
     const request = ++selection;
@@ -648,6 +640,11 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       if (reflectionProbe) {
         const lit = mode === "texture";
         const studio = detail.textureStudio;
+        if (!lit && !neutralStudio) {
+          const generator = new PMREMGenerator(renderer);
+          try { neutralStudio = studioMap(generator); }
+          finally { generator.dispose(); }
+        }
         scene.environment = lit ? reflectionProbe : neutralStudio;
         scene.environmentIntensity = lit ? studio.intensity : textureEnvironment;
         key.intensity = lit ? studio.key : (detail.shadows?.intensity ?? 2.45);

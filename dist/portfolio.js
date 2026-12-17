@@ -118,6 +118,16 @@ function selectProject(projectId) {
   }
 }
 
+// Only the five compositing shots share a player. The tool keeps its own overview.
+const shots = projectButtons.map(button => button.dataset.project)
+  .filter(id => projects[id].category === "Compositing");
+for (const arrow of workMedia.querySelectorAll("[data-work-step]")) {
+  arrow.addEventListener("click", () => {
+    const index = shots.indexOf(selectedProject);
+    selectProject(shots[(index + Number(arrow.dataset.workStep) + shots.length) % shots.length]);
+  });
+}
+
 for (const button of projectButtons) {
   button.addEventListener("click", (event) => {
     selectProject(button.dataset.project);

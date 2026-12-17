@@ -18,7 +18,16 @@
   border: none; background: transparent; color: var(--accent); cursor: pointer;
   min-height: 44px; min-width: 44px;
 }
-.light-detail img { max-height: calc(94dvh - 54px); object-fit: contain; }
+/* Keep the dialog image box on the original gate even on tall phones. */
+.light-detail img {
+  width: min(100%, calc((94dvh - 54px) * 799 / 426));
+  height: auto; margin-inline: auto;
+}
+/* The last scanline of the Nuke capture contains the window border.
+   Mask its footprint after resampling, in the grid and the lightbox. */
+:is(.light-references, .light-detail) img[src$="/nuke-highlight.webp"] {
+  clip-path: inset(0 0 max(2px, .7%) 0);
+}
 .relight-pair > div { min-width: 0; }
 .hg .relight-pair h4 { font-size: 1.05rem; letter-spacing: 0; margin-bottom: 14px; }
 .shots .relight-wipe { margin: 0; }

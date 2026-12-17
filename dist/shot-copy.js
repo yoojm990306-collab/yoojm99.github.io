@@ -15,14 +15,14 @@ export const shotCopy = {
   fallback: ["이 환경에서는 세탁소의 렌더와 와이어 이미지를 볼 수 있습니다.", "この環境ではレンダリング画像とワイヤーフレーム画像を表示します。", "This device is showing the render and wireframe stills."],
   night: ["정전 전후의 명암 변화", "停電前後の明暗", "The change in light during a blackout"],
   nightA: [
-    "형광등이 꺼진 뒤에도 통로의 깊이가 느껴지도록 세탁소 전체를 푸른 기가 도는 어두운 톤으로 바꾸고 벽과 바닥, 세탁기의 밝기를 따로 조절했습니다.",
-    "蛍光灯が消えた後も通路の奥行きが伝わるよう、室内全体を青みのある暗いトーンに変え、壁、床、洗濯機の明るさを個別に調整しました。",
-    "To preserve the depth of the aisle after the fluorescent lights went out, I gave the room a cool, dark grade and adjusted the walls, floor and washers separately."
+    "형광등이 꺼진 뒤에도 통로의 깊이가 느껴지도록 세탁소 전체를 푸른빛이 감도는 어두운 톤으로 보정했습니다.",
+    "蛍光灯が消えた後も通路の奥行きが感じられるように、店内全体を青みのある暗いトーンに仕上げました。",
+    "I gave the laundromat a dark, cool blue tone so the aisle would still have depth after the fluorescent lights went out."
   ],
   nightB: [
-    "WHIK Studio의 Light Paint로 정전 후의 조명 분위기를 잡았습니다. Nuke에서는 세탁기 문의 금속 테두리와 패널 모서리를 따라 하이라이트의 폭과 밝기를 다듬었습니다.",
-    "WHIK StudioのLight Paintで停電後の光の雰囲気を決めました。Nukeでは洗濯機の扉の金属リングやパネルの縁に沿って、ハイライトの幅と明るさを調整しました。",
-    "I used Light Paint in WHIK Studio to establish the lighting after the blackout. In Nuke, I refined the width and intensity of the highlights along the metal door rims and panel edges."
+    "WHIK Studio의 Light Paint로 정전 후의 분위기를 잡고, Nuke에서 세탁기 금속 테두리의 하이라이트를 다듬었습니다.",
+    "WHIK StudioのLight Paintで停電後の光の雰囲気を決め、Nukeで洗濯機の金属部分のハイライトを整えました。",
+    "I used Light Paint in WHIK Studio to set the mood after the blackout, then refined the highlights on the metal rims of the washers in Nuke."
   ],
   day: ["정전 전", "停電前", "Power on"],
   outage: ["정전 직후", "停電直後", "Power off"],
@@ -47,14 +47,14 @@ export const shotCopy = {
   humanLight: ["인물 라이팅", "人物のライティング", "Human Light"],
   tracking: ["구간 분리 트래킹", "区間別のトラッキング", "Tracking in two sections"],
   trackingA: [
-    "카메라가 불규칙하게 움직이고 인물의 팔이 벽을 가리면서, 같은 영역만 계속 추적하면 벽 패치가 밀렸습니다. 80프레임을 기준으로 구간을 나눠 각 구간에서 잘 보이는 벽의 특징을 추적했습니다.",
-    "不規則なカメラの動きに加え、人物の腕で壁の一部が隠れるため、同じ範囲を追い続けるとパッチがずれました。80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を追跡しました。",
+    "카메라가 불규칙하게 움직이고 인물의 팔이 벽을 가리면서, 같은 영역만 계속 추적하면 벽 패치가 밀렸습니다. 80프레임을 기준으로 구간을 나누고, 각 구간에서 잘 보이는 벽의 특징을 골라 Planar Tracking을 했습니다.",
+    "不規則なカメラの動きに加え、人物の腕で壁の一部が隠れるため、同じ範囲を追い続けるとパッチがずれました。80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を選んでプラナートラッキングを行いました。",
     "Irregular camera movement and the boy’s arm obscuring the wall caused the patch to drift. I split the planar track at frame 80 and chose visible features for each section."
   ],
   trackingB: [
-    "두 구간의 평면 트랙을 각각 CornerPin으로 안정화하고, 80프레임과 81프레임 사이에서 Dissolve로 전환했습니다. 이 움직임에 맞춰 Photoshop의 생성형 AI로 보수한 벽 패치와 원래 게시판을 합성했습니다.",
-    "各区間をCornerPinでスタビライズし、80フレーム目から81フレーム目に移るところでDissolveを使って切り替えました。その動きに合わせ、Photoshopの生成AIで補修した壁のパッチと元の掲示板を合成しました。",
-    "I stabilized each track with a CornerPin and used a Dissolve to switch tracks between frames 80 and 81. I used the motion to place the wall patch I made with Photoshop’s generative AI and composite the original board back in."
+    "각 구간의 트래킹 데이터를 CornerPin2D에 연결해 벽의 움직임을 안정화했습니다. Dissolve로 80프레임까지는 Track A를, 81프레임부터는 Track B를 사용했습니다. 이 움직임에 맞춰 Photoshop의 생성형 AI로 보수한 벽 패치와 원래 게시판을 합성했습니다.",
+    "各区間のトラッキングデータをCornerPin2Dに適用して壁をスタビライズし、Dissolveで80フレーム目までのTrack Aから81フレーム目以降のTrack Bに切り替えました。その動きに合わせ、Photoshopの生成AIで補修した壁のパッチと元の掲示板を合成しました。",
+    "I used each planar track to stabilize the wall with CornerPin2D. A Dissolve switched from Track A on frame 80 to Track B on frame 81. I used the motion to place the wall patch I made with Photoshop’s generative AI and composite the original board back in."
   ],
   early: ["왼쪽 벽의 벗겨진 페인트와 게시판 위 전선관", "左の壁の塗装の剥がれと掲示板上の配管", "Peeling paint on the left and the conduit above the board"],
   late: ["기존 두 영역에 게시판 오른쪽 아래의 흠집 세 곳 추가", "同じ2か所に掲示板の右下の傷3か所を追加", "The same two regions plus three marks below the right side of the board"],
@@ -133,6 +133,8 @@ export const shotCopy = {
   ],
   replaced: ["배경 교체 및 색 보정 후", "背景差し替え・色調整後", "New background and final grade"],
   compare: ["비교", "比較", "Compare"],
+  beautyplay: ["얼굴 보정 과정 재생", "顔のレタッチ工程を再生", "Play the retouch breakdown"],
+  beautypause: ["얼굴 보정 과정 일시 정지", "顔のレタッチ工程を一時停止", "Pause the retouch breakdown"],
   play: ["로토 셰이프 영상 재생", "ロトの映像を再生", "Play the roto clip"],
   pause: ["로토 셰이프 영상 일시 정지", "ロトの映像を一時停止", "Pause the roto clip"]
 };

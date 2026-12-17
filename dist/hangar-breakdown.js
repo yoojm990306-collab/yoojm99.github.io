@@ -1,7 +1,7 @@
 import { hangarModels } from "./hangar-models.js?v=studio-98";
-import { hangarCopy } from "./hangar-copy.js?v=glass-loop-2";
+import { hangarCopy } from "./hangar-copy.js?v=reflection-103";
 import { localize, translate } from "./locale.js?v=contact-layout-v1";
-import { createSceneProgress } from "./scene-loader.js?v=frame-4";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
 
 const assets = "./assets/hangar/";
 
@@ -32,6 +32,44 @@ function comparison(id) {
     <span class="hg-divider" aria-hidden="true"><i></i></span>
     <input type="range" min="0" max="100" step="0.1" value="45" data-wipe="${id}">
   </div>`;
+}
+
+// This is a compact source preview, not another frame from the final shot.
+// The clips are represented by keyed stills (1.00s and 1.71s); placements
+// follow Transform1/2 and the shared Transform4 in the compositing script.
+function reflectionLayers() {
+  const layers = [
+    ["lab", "laboratory_warm", 0, 0, 1920, 1080, "translate(960 540) scale(1.2) translate(-124 -69.5) rotate(-6) scale(1.28) translate(-836 -609.5)"],
+    ["left", "window-left", -244, 468, 990, 557],
+    ["desk", "window-desk", 910, 498, 921, 492]
+  ];
+  return `<figure class="hg-mask hg-sources">
+    <figcaption>
+      <h4 lang="en" id="hg-layers">Reflection Layers</h4>
+      <p data-hcopy="sources"></p>
+      <p class="hg-source-note" data-hcopy="sourcePreview"></p>
+    </figcaption>
+    <div class="hg-source-stack">
+      <svg class="hg-source-preview" viewBox="0 0 1920 1080" role="img" id="hg-source-preview">
+        <image href="${assets}beauty.webp" width="1920" height="1080" class="hg-src-base"/>
+        <g mask="url(#hg-pane)" clip-path="url(#hg-aperture)" class="hg-src-reflections">
+          ${layers.map(([id,file,x,y,w,h,transform]) => `<image href="${assets}${file}.webp" class="hg-src-${id}"
+            x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"
+            ${transform ? 'transform="'+transform+'"' : ""}/>`).join("")}
+        </g>
+      </svg>
+      <div class="hg-layer-controls" role="group" aria-labelledby="hg-layers">
+        ${layers.map(([id]) => `<button type="button" data-layer="${id}" aria-pressed="true" aria-controls="hg-source-preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path class="hg-eye-off" d="M3 3L21 21"/>
+          </svg>
+          <span data-hcopy="${id}Layer"></span>
+        </button>`).join("")}
+      </div>
+    </div>
+  </figure>`;
 }
 
 // A still per mode keeps the actual Maya model visible when WebGL is unavailable.
@@ -107,10 +145,8 @@ function addViewer(container, id, name) {
   async function start() {
     progress.start();
     try {
-      const { showModelScene } = await import("./model-viewer.js?v=studio-98");
-      progress.update(3);
       const model = hangarModels[id];
-      await showModelScene(stage, viewer, model, model.camera, progress);
+      await startViewer(stage, viewer, model, model.camera, progress);
       progress.update(100);
     } catch (error) {
       console.warn("Viewer unavailable", id, error);
@@ -119,13 +155,7 @@ function addViewer(container, id, name) {
       progress.hide();
     }
   }
-  if (!("IntersectionObserver" in window)) return void start();
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(e => e.isIntersecting)) return;
-    observer.disconnect();
-    void start();
-  }, {rootMargin: "240px"});
-  observer.observe(stage);
+  whenApproaching(stage, start, id === "robot" ? 1100 : 480);
 }
 
 export function createHangarBreakdown(root) {
@@ -137,7 +167,10 @@ export function createHangarBreakdown(root) {
     <section aria-labelledby="hg-aov">${chapter("02","AOV Compositing","aov")}
       <video class="hg-loop" muted autoplay loop playsinline preload="metadata" width="1920" height="1080"
         tabindex="0" aria-keyshortcuts="Space Enter" poster="${assets}aov-poster.webp" src="${assets}aov.mp4"></video>
-      ${comparison("lens")}
+      <figure class="hg-lens-pair">
+        ${comparison("lens")}
+        <figcaption><h4 lang="en">Lens Effect</h4><p data-hcopy="lensDetail"></p></figcaption>
+      </figure>
     </section>
     <section aria-labelledby="hg-glass">${chapter("03","Glass Reflection","glass")}
       <figure class="hg-mask">
@@ -146,15 +179,17 @@ export function createHangarBreakdown(root) {
             <mask id="hg-pane" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" mask-type="luminance">
               <image width="1920" height="1080" href="${assets}mask.webp" style="filter: invert(1)"/>
             </mask>
+            <clipPath id="hg-aperture"><path d="M0 0H1920V961L0 935Z"/></clipPath>
           </defs>
           <image class="hg-beauty" width="1920" height="1080" href="${assets}beauty.webp"/>
           <!-- Cut through the solid lower sill to exclude the floor from the inverted matte. -->
-          <path class="hg-selection" d="M0 0H1920V961L0 935Z" mask="url(#hg-pane)"/>
+          <rect class="hg-selection" width="1920" height="1080" mask="url(#hg-pane)" clip-path="url(#hg-aperture)"/>
         </svg>
         <figcaption><h4 lang="en">Cryptomatte</h4><p data-hcopy="mask"></p>
           <button type="button" class="model-viewer-button" aria-controls="hg-glass-mask" aria-pressed="false"></button>
         </figcaption>
       </figure>
+      ${reflectionLayers()}
       ${comparison("glass")}
     </section>`;
   const scenes = root.querySelector(".hg-scenes");
@@ -163,7 +198,7 @@ export function createHangarBreakdown(root) {
   localize(root);
 
   const matte = root.querySelector(".hg-mask-frame");
-  const overlay = root.querySelector(".hg-mask button");
+  const overlay = root.querySelector('button[aria-controls="hg-glass-mask"]');
   let copy = hangarCopy.ko;
   function updateMask() {
     const showRender = overlay.getAttribute("aria-pressed") === "true";
@@ -175,6 +210,16 @@ export function createHangarBreakdown(root) {
     overlay.setAttribute("aria-pressed", String(overlay.getAttribute("aria-pressed") !== "true"));
     updateMask();
   });
+
+  const preview = root.querySelector("#hg-source-preview");
+  for (const button of root.querySelectorAll(".hg-layer-controls button")) {
+    const layer = preview.querySelector(".hg-src-" + button.dataset.layer);
+    button.addEventListener("click", () => {
+      const visible = button.getAttribute("aria-pressed") === "true";
+      button.setAttribute("aria-pressed", String(!visible));
+      layer.classList.toggle("is-off", visible);
+    });
+  }
 
   const clip = root.querySelector(".hg-loop");
   clip.muted = true;
@@ -253,6 +298,7 @@ export function createHangarBreakdown(root) {
     for (const node of root.querySelectorAll("[data-hcopy]")) node.textContent = copy[node.dataset.hcopy];
     for (const label of root.querySelectorAll(".eyebrow span")) label.lang = lang;
     updateMask();
+    preview.setAttribute("aria-label", [copy.glass,copy.labLayer,copy.leftLayer,copy.deskLayer].join(" · "));
     for (const update of refresh) update();
   };
 }
