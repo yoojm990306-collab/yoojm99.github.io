@@ -8,9 +8,10 @@ const atlasFamilies = new Map([
   ["Emissive", "emissive"]
 ]);
 
-export async function loadStationeryMaterials(originals, maxAnisotropy) {
+export async function loadStationeryMaterials(originals, maxAnisotropy, onProgress) {
   const loader = new TextureLoader();
   const pending = new Map();
+  let loaded = 0;
 
   const getMap = (family, channel, color) => {
     const filename = `${family}-${channel}.webp`;
@@ -20,6 +21,7 @@ export async function loadStationeryMaterials(originals, maxAnisotropy) {
         map.flipY = false;
         if (color) map.colorSpace = SRGBColorSpace;
         map.anisotropy = Math.min(maxAnisotropy, 4);
+        onProgress?.(++loaded / pending.size);
         return map;
       }));
     }

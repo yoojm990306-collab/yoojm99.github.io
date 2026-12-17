@@ -23,9 +23,9 @@
   <meta name="twitter:image:alt" content="그렌라간과 격납고의 연구원을 합성한 3D 매트 페인팅">
   <link rel="image_src" href="https://jamin-yu-vfx.oakencoach16.chatgpt.site/assets/reel-2026-v02/gurren-lagann-share.jpg">
   <title>Ja Min Yu — VFX Portfolio</title>
-  <link rel="stylesheet" href="./styles.css?v=reel-track-v2">
+  <link rel="stylesheet" href="./styles.css?v=showreel-title-v4">
   <link rel="stylesheet" href="./archive.css?v=4">
-  <script type="module" src="./portfolio.js?v=shot-notes-1"></script>
+  <script type="module" src="./portfolio.js?v=showreel-controls-2"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -60,7 +60,15 @@
           <p data-i18n="heroIntro">실사 VFX, 3D 모델링, 영화미술을 탐구하는 컴포지터 유자민의 개인 포트폴리오입니다.</p>
         </div>
         <button class="hero-surface" type="button" data-showreel aria-label="전체 쇼릴 재생, 1분 17초"
-          data-i18n="playFullReel" data-i18n-attribute="aria-label"></button>
+          data-i18n="playFullReel" data-i18n-attribute="aria-label" aria-haspopup="dialog">
+          <span class="reel-watch" lang="en" aria-hidden="true">
+            <svg viewBox="0 0 16 18" width="12" height="16" fill="currentColor">
+              <path d="M2.25 2.2 Q2.25 .51 3.77 1.38 L15.02 8.1 Q16.55 9 15.02 9.93 L3.77 16.62 Q2.25 17.5 2.25 15.8Z"/>
+            </svg>
+            PLAY SHOWREEL
+            <span class="reel-duration">01:17</span>
+          </span>
+        </button>
       </section>
       <div class="screening-console shell" id="compositing">
         <div class="preview-controls" role="group" aria-label="오프닝 미리보기" data-i18n="preview" data-i18n-attribute="aria-label" hidden>
@@ -219,7 +227,7 @@
           <button class="close-button" value="close" aria-label="닫기" data-i18n="close" data-i18n-attribute="aria-label"><span aria-hidden="true">×</span></button>
         </form>
       </header>
-      <div class="viewer-toolbar">
+      <div class="viewer-toolbar" hidden>
         <button id="comparison-toggle" class="viewer-control" type="button" aria-controls="dialog-comparison">합성 전후 비교</button>
         <label id="comparison-shot-picker" class="comparison-shot-picker" hidden>
           <span data-i18n="pickShot">비교할 컷</span>

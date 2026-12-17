@@ -2,6 +2,7 @@ import { applyLanguage, localize, onLanguageChange, translate } from "./locale.j
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
 import { modelingDetails } from "./modeling-details.js?v=laundry-floor-v3";
 import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
+import { createSceneProgress } from "./scene-loader.js?v=film-loader-1";
 
 applyLanguage();
 
@@ -41,14 +42,18 @@ if (detail) {
   const stage = breakdown.querySelector("[data-scene-stage]");
   if (detail.scene) {
     localize(breakdown);
+    const progress = createSceneProgress(stage);
     const loadViewer = async () => {
+      progress.start();
       try {
-        const { showModelScene } = await import("./model-viewer.js?v=laundry-panels-v4");
-        await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id]);
+        const { showModelScene } = await import("./model-viewer.js?v=film-loader-1");
+        progress.update(3);
+        await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id], progress);
+        progress.update(100);
       } catch {
         stage.querySelector("[data-scene-error]").hidden = false;
       } finally {
-        stage.querySelector("[data-loading-scene]").hidden = true;
+        progress.hide();
       }
     };
     if ("IntersectionObserver" in window) {

@@ -196,7 +196,7 @@ function openViewer(button, projectId) {
   trigger = button;
   activeProject = projectId;
   viewer.classList.toggle("viewer--showreel", !project);
-  viewerToolbar.hidden = project?.comparison === false;
+  viewerToolbar.hidden = !project || project.comparison === false;
   title.textContent = project?.title ?? "Compositing Showreel";
   category.textContent = project?.category ?? "VFX Portfolio · 2026";
   details.hidden = !project;

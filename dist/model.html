@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0c0c">
   <meta name="description" content="유자민의 3D 모델링 작품">
   <title>3D Modeling — Ja Min Yu</title>
-  <link rel="stylesheet" href="./styles.css?v=modeling-hours-v3">
-  <script type="module" src="./model.js?v=laundry-panels-v4"></script>
+  <link rel="stylesheet" href="./styles.css?v=film-loader-1">
+  <script type="module" src="./model.js?v=film-loader-1"></script>
 </head>
 <body class="model-detail-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -57,9 +57,27 @@
           </div>
         </div>
         <div class="model-viewer-stage" data-scene-stage aria-describedby="model-viewer-help">
-          <p class="model-viewer-status" data-loading-scene role="status" data-i18n="stationeryLoading">3D 모델을 불러오는 중…</p>
+          <div class="scene-loading" data-loading-scene>
+            <svg class="scene-leader" width="88" height="88" viewBox="-44 -44 88 88" role="progressbar"
+              aria-labelledby="scene-load-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <path d="M-42 0H42 M0 -42V42" stroke="#707069" stroke-width=".8"/>
+              <circle r="32" stroke="#464841" stroke-width="2.2" fill="none"/>
+              <circle r="27" stroke="#747165" stroke-width=".85" fill="none"/>
+              <g transform="rotate(-90)" fill="none" stroke-dasharray="100 100">
+                <circle class="leader-arc" r="16" pathLength="100" stroke="#deb775" stroke-opacity=".095" stroke-width="32"/>
+                <circle class="leader-arc" r="32" pathLength="100" stroke="#e6c28e" stroke-width="2.4"/>
+              </g>
+              <g class="leader-hand">
+                <path d="M0 0V-32" stroke="#e6c28e" stroke-width="1.4"/>
+                <circle cy="-32" r="2.6" fill="#f4ebda"/>
+              </g>
+              <circle r="21" fill="#151717"/>
+              <text y="9" fill="#f4ebda" text-anchor="middle"><tspan data-load-number>0</tspan><tspan dx="2" dy="-7" fill="#e6c28e">%</tspan></text>
+            </svg>
+            <p id="scene-load-label" class="model-viewer-status" role="status" data-i18n="stationeryLoading">3D 모델을 불러오는 중…</p>
+            <p id="mode-load-label" class="model-viewer-status" data-mode-status role="status" data-i18n="stationeryModeLoading" hidden>보기 모드를 불러오는 중…</p>
+          </div>
           <p class="model-viewer-status" data-scene-error role="status" data-i18n="stationeryError" hidden>이 브라우저에서 3D 모델을 표시할 수 없어요.</p>
-          <p class="model-viewer-status model-viewer-mode-status" data-mode-status role="status" data-i18n="stationeryModeLoading" hidden>보기 모드를 불러오는 중…</p>
           <p class="model-viewer-status model-viewer-mode-status" data-mode-error role="status" data-i18n="stationeryModeError" hidden>보기 모드를 불러오지 못했어요. 다시 선택해서 재시도할 수 있어요.</p>
         </div>
         <p id="model-viewer-help" class="model-viewer-help" data-i18n="stationeryControls">드래그해서 회전 · 휠을 누른 채 드래그해서 이동 · 클릭 후 스크롤하거나 두 손가락으로 확대·축소</p>

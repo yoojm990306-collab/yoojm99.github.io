@@ -3,19 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-
-// Large scenes are stored losslessly. Some static hosts also decode gzip in transit.
-async function loadScene(loader, url, refresh = false) {
-  if (!url.pathname.endsWith(".glb.gz")) return loader.loadAsync(url.href);
-  const response = await fetch(url, refresh ? { cache: "reload" } : {});
-  if (!response.ok) throw new Error("Scene request failed (" + response.status + ")");
-  const payload = await response.blob();
-  const header = new Uint8Array(await payload.slice(0, 2).arrayBuffer());
-  const bytes = header[0] === 0x1f && header[1] === 0x8b
-    ? await new Response(payload.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
-    : await payload.arrayBuffer();
-  return loader.parseAsync(bytes, new URL(".", url).href);
-}
+import { loadScene } from "./scene-loader.js?v=film-loader-1";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -28,25 +16,32 @@ async function embeddedEnvironment(gltf, view) {
   }
 }
 
-export async function showModelScene(stage, viewer, detail, renderCamera) {
+export async function showModelScene(stage, viewer, detail, renderCamera, progress) {
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 0.94;
   const modelUrl = new URL(`./assets/modeling/${detail.scene}`, import.meta.url);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  progress.update(5);
   let environmentLoad = detail.environment
     ? new HDRLoader().loadAsync(new URL(`./assets/modeling/${detail.environment}`, import.meta.url).href).catch(() => null)
     : null;
   let model;
   try {
     const loadPart = async (url, extra = false) => {
-      if (!detail.laundryStudio) return loadScene(loader, url);
+      // Reserve the last 17% for environment, materials and the first frame.
+      // The two laundry files are similar in size and are loaded in sequence.
+      const start = extra ? 44 : 5;
+      const span = detail.extraScene ? 39 : 78;
+      const report = fraction => progress.update(start + span * fraction);
+      if (!detail.laundryStudio) return loadScene(loader, url, false, report);
       const { prepareLaundry } = await import("./laundry-materials.js?v=laundry-panels-v4");
       for (const refresh of [false, true]) {
         try {
-          const part = await loadScene(loader, url, refresh);
+          const part = await loadScene(loader, url, refresh, fraction => report(.97 * fraction));
           await prepareLaundry(part, extra);
+          report(1);
           return part;
         } catch (error) {
           if (refresh) throw error;
@@ -89,6 +84,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   }
   const pmrem = new PMREMGenerator(renderer);
   const environmentMap = await environmentLoad;
+  progress.update(85);
   if (environmentMap) {
     scene.environment = pmrem.fromEquirectangular(environmentMap).texture;
     scene.environmentIntensity = 0.53;
@@ -103,6 +99,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   // include them in the orbit bounds, the main view, or the wireframe.
   const streetLights = [];
   const cards = detail.reflections && model.getObjectByName(detail.reflections.group);
+  progress.update(87);
   if (cards || detail.mobileTextureLimit) {
     const limit = detail.mobileTextureLimit ?? 960;
     // Keep GPU texture memory bounded on phones. Shared textures (including
@@ -490,7 +487,6 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
 
   const modeButtons = Array.from(viewer.querySelectorAll("[data-scene-mode]"));
   const textureNote = viewer.querySelector("[data-texture-note]");
-  const modeStatus = viewer.querySelector("[data-mode-status]");
   const modeError = viewer.querySelector("[data-mode-error]");
   const resetButton = viewer.querySelector("[data-reset-view]");
   let wireLines = edges;
@@ -501,7 +497,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   const loadWire = async () => {
     if (wireLines || !detail.edges) return;
     const url = new URL(`./assets/modeling/${detail.edges}`, import.meta.url);
-    const lines = (await loadScene(loader, url)).scene;
+    const lines = (await loadScene(loader, url, false, fraction => progress.update(96 * fraction, "wire"))).scene;
     lines.traverse(setLineStyle);
     lines.visible = false;
     scene.add(lines);
@@ -509,10 +505,13 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     return wireSurface;
   };
 
-  const loadTexture = async () => {
+  const loadTexture = async (initial) => {
     if (!detail.stationeryTextures) return new Map([...meshes.values()].map((material) => [material, material]));
-    const { loadStationeryMaterials } = await import("./stationery-texture.js?v=studio-v2");
-    return loadStationeryMaterials(new Set(meshes.values()), renderer.capabilities.getMaxAnisotropy());
+    const { loadStationeryMaterials } = await import("./stationery-texture.js?v=film-loader-1");
+    return loadStationeryMaterials(new Set(meshes.values()), renderer.capabilities.getMaxAnisotropy(), fraction => {
+      if (initial) progress.update(90 + 8 * fraction);
+      else progress.update(98 * fraction, "texture");
+    });
   };
 
   const updateModeControls = (mode) => {
@@ -552,10 +551,18 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   const setMode = async (mode, showStatus = true) => {
     const request = ++selection;
     modeError.hidden = true;
-    modeStatus.hidden = mode === "clay" || !showStatus;
+    if (showStatus) {
+      const needsEdges = mode === "wire" && detail.edges && !wireLines;
+      const needsMaps = mode === "texture" && detail.stationeryTextures && !texturePromise;
+      if (needsEdges || needsMaps) {
+        progress.start(mode);
+      } else {
+        progress.hide();
+      }
+    }
     try {
       if (mode === "wire") await (wirePromise ??= loadWire());
-      const textures = mode === "texture" ? await (texturePromise ??= loadTexture()) : null;
+      const textures = mode === "texture" ? await (texturePromise ??= loadTexture(!showStatus)) : null;
       if (request !== selection) return;
       if (detail.textureExposure) renderer.toneMappingExposure = mode === "texture" ? detail.textureExposure : defaultExposure;
       if (detail.clayEnvironment) {
@@ -614,7 +621,9 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
       if (wireLines) wireLines.visible = mode === "wire";
       if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
       updateModeControls(mode);
+      if (!showStatus) progress.update(98);
       renderer.render(scene, camera);
+      if (showStatus) progress.update(100, mode);
       return true;
     } catch {
       if (mode === "wire") wirePromise = undefined;
@@ -622,7 +631,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
       if (request === selection) modeError.hidden = false;
       return false;
     } finally {
-      if (request === selection) modeStatus.hidden = true;
+      if (request === selection && showStatus) progress.hide();
     }
   };
   for (const button of modeButtons) {
@@ -642,6 +651,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   resizeObserver.observe(stage);
   resize();
   reset();
+  progress.update(90);
   const defaultMode = detail.textured ? "texture" : "clay";
   if (!(await setMode(defaultMode, false))) {
     await setMode("clay", false);
