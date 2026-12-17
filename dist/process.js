@@ -1,6 +1,6 @@
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-137";
 import { projects } from "./projects.js?v=shot-notes-1";
-import { createComparison } from "./comparison.js?v=contact-layout-137";
+import { createComparison } from "./comparison.js?v=145";
 
 applyLanguage();
 
@@ -25,13 +25,13 @@ const breakdownSection = document.querySelector("#compositing-breakdown");
 const breakdownStages = document.querySelector("#compositing-breakdown-stages");
 let updateBreakdown, updateStudy;
 if (projectId === "hangar") {
-  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=137");
+  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=145");
   updateBreakdown = createHangarBreakdown(breakdownStages);
 } else if (isTool) {
   const { createPrecomp } = await import("./precomp.js?v=137");
   updateBreakdown = createPrecomp(breakdownStages);
 } else {
-  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=143");
+  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=145");
   updateBreakdown = createShotBreakdown(breakdownStages, projectId);
   const variant = new URLSearchParams(location.search).get("face");
   if (projectId === "de-aging" && ["motion", "focus", "matte"].includes(variant)) {

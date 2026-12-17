@@ -4,7 +4,7 @@
 const environment = "hangar-light.hdr?v=dome-1";
 export const hangarModels = {
   robot: {
-    scene: 'gurren-lagann.glb.gz?v=frame-121', visor: true,
+    scene: 'gurren-lagann.glb.gz?v=145', visor: true,
     direction: [.335, -.215, 1], textured: true, batchOrbit: true,
     nearClip: .025, orbit: {speed: .56, zoom: .85, maxPolar: .59 * Math.PI},
     finishMaterial: robotFinish, environment,
@@ -14,7 +14,7 @@ export const hangarModels = {
     studioFill: {env: .71, fill: .16, rim: 3.3, colors: ["#fff2ec", "#99c9ee", "#b0e0ff"]}
   },
   hangar: {
-    scene: 'hangar.glb.gz?v=frame-4',
+    scene: 'hangar.glb.gz?v=145',
     textured: true, batchOrbit: true, textureExposure: 1.24, bakedOcclusion: true,
     finishMaterial: hangarFinish, environment,
     textureStudio: { intensity: .84, key: 2.23, rim: 1.52, bounce: .36, fill: .86 },

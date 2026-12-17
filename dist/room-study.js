@@ -1,4 +1,4 @@
-import { loadScene, whenApproaching } from "./scene-loader.js?v=portfolio-123";
+import { loadScene, whenApproaching } from "./scene-loader.js?v=145";
 
 // The names match the material slots, with one slot per exported laundry UDIM.
 const layouts = {

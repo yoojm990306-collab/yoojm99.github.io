@@ -81,17 +81,17 @@ export function catalog(t) {
         {
           id: "sunsetting", title: t("선세팅", "ソンセッティング", "Seon Setting"),
           role: t("전시 아이덴티티 · 편집 디자인", "展示ビジュアル・エディトリアル", "Exhibition identity · Editorial design"),
-          studio: "PaPA", team: true, tools: printTools + " · InDesign",
+          studio: "PaPA", team: false, tools: printTools + " · InDesign",
           images: ["pa-intro", "pa-4", "pa-5", "pa-6"]
         },
         {
           id: "bird", title: t("새의 선물", "鳥の贈りもの", "A Gift from a Bird"),
-          role: set, studio: "PaPA", team: true, tools: setTools,
+          role: set, studio: "PaPA", team: false, tools: setTools,
           images: ["pa-7", "pa-8", "pa-9", "pa-10"]
         },
         {
           id: "station", title: t("80년대 경찰서", "1980年代の警察署", "1980s Police Station"),
-          role: set, studio: "PaPA", team: true, tools: setTools,
+          role: set, studio: "PaPA", team: false, tools: setTools,
           images: ["pa-11", "pa-12"]
         },
         {

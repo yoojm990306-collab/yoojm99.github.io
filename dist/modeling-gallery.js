@@ -22,7 +22,7 @@ export function setupModelingGallery() {
     card.className = "modeling-slide";
     card.setAttribute("aria-label", `${item.title} · ${index + 1} / ${modelingWorks.length}`);
     const image = document.createElement("img");
-    image.src = item.thumbnail;
+    image.decoding = "async";
     image.alt = "";
     image.loading = "lazy";
     image.draggable = false;
@@ -72,6 +72,8 @@ export function setupModelingGallery() {
       if (offset > cards.length / 2) offset -= cards.length;
       const card = cards[index];
       card.hidden = Math.abs(offset) > 3;
+      const image = card.querySelector("img");
+      if (Math.abs(offset) <= 2 && !image.hasAttribute("src")) image.src = modelingWorks[index].thumbnail;
       card.tabIndex = Math.abs(offset) > 2 ? -1 : 0;
       if (Math.abs(offset) > 2) card.setAttribute("aria-hidden", "true");
       else card.removeAttribute("aria-hidden");

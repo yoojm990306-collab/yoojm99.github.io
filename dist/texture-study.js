@@ -1,4 +1,4 @@
-import { whenApproaching } from "./scene-loader.js?v=portfolio-123";
+import { whenApproaching } from "./scene-loader.js?v=145";
 export function textureStudy(host){
 const root=host.attachShadow({mode:'open'})
 root.innerHTML=`<style>

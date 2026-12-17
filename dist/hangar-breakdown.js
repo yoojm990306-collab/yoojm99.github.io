@@ -1,9 +1,9 @@
-import { roomStudy } from "./room-study.js?v=126";
-import { textureStudy } from "./texture-study.js?v=123";
-import { hangarModels } from "./hangar-models.js?v=studio-121";
+import { roomStudy } from "./room-study.js?v=145";
+import { textureStudy } from "./texture-study.js?v=145";
+import { hangarModels } from "./hangar-models.js?v=145";
 import { hangarCopy } from "./hangar-copy.js?v=layers-128";
 import { localize, translate } from "./locale.js?v=contact-layout-137";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-123";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=145";
 
 const assets = "./assets/hangar/";
 

@@ -1,7 +1,7 @@
-import { roomStudy } from "./room-study.js?v=126";
+import { roomStudy } from "./room-study.js?v=145";
 import { shotCopy } from "./shot-copy.js?v=143";
 import { localize } from "./locale.js?v=contact-layout-137";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-123";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=145";
 
 const folder = "./assets/compositing-process/";
 const span = key => `<span data-shot="${key}"></span>`;
@@ -375,13 +375,13 @@ function mountLaundry(slot, study) {
     progress.start();
     try {
       const [{modelingDetails},{modelCameras}] = await Promise.all([
-        import("./modeling-details.js?v=portfolio-122"), import("./model-cameras.js?v=modeling-collection-v2")
+        import("./modeling-details.js?v=145"), import("./model-cameras.js?v=140")
       ]);
       await startViewer(stage, viewer, {...modelingDetails.laundry, study}, modelCameras.laundry, progress);
       progress.update(100);
     } catch {
       showStill(viewer, stage);
-      const {modelingDetails} = await import("./modeling-details.js?v=portfolio-122");
+      const {modelingDetails} = await import("./modeling-details.js?v=145");
       study.fallback(modelingDetails.laundry.scene);
     } finally { progress.hide(); }
   }

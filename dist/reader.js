@@ -1,5 +1,5 @@
-import { applyLanguage, onLanguageChange } from "./locale.js?v=contact-layout-v1";
-import { catalog, path, t, original, twoDigits, element, filmDates, filmCrew } from "./archive-shared.js?v=4";
+import { applyLanguage, onLanguageChange } from "./locale.js?v=contact-layout-137";
+import { catalog, path, t, original, twoDigits, element, filmDates, filmCrew } from "./archive-shared.js?v=145";
 import { pages } from "./archive-pages.js?v=2";
 
 applyLanguage();

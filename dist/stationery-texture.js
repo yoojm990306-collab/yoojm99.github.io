@@ -8,37 +8,38 @@ const atlasFamilies = new Map([
   ["Emissive", "emissive"]
 ]);
 
-export async function loadStationeryMaterials(originals, maxAnisotropy, onProgress) {
+// Start the thirteen unique maps without waiting for the material instances.
+// BG and Tent must use the same alpha-bearing texture.
+export async function prepareStationery(compact, maxAnisotropy, onProgress) {
   const loader = new TextureLoader();
-  const pending = new Map();
+  const atlases = new Map();
+  const families = new Set(atlasFamilies.values());
+  const total = families.size * 3 + 1;
   let loaded = 0;
-
-  const getMap = (family, channel, color) => {
+  async function read(family, channel) {
     const filename = `${family}-${channel}.webp`;
-    if (!pending.has(filename)) {
-      const url = new URL(`./assets/modeling/stationery-maps/${filename}`, import.meta.url);
-      pending.set(filename, loader.loadAsync(url.href).then((map) => {
-        map.flipY = false;
-        if (color) map.colorSpace = SRGBColorSpace;
-        map.anisotropy = Math.min(maxAnisotropy, 4);
-        onProgress?.(++loaded / pending.size);
-        return map;
-      }));
-    }
-    return pending.get(filename);
-  };
+    const url = new URL(`./assets/modeling/stationery-maps/${filename}`, import.meta.url);
+    const small = compact && (family === "prop" || family === "bg");
+    const map = await (small
+      ? loader.loadAsync(new URL("compact/" + filename, url).href)
+          .catch(() => loader.loadAsync(url.href))
+      : loader.loadAsync(url.href));
+    map.flipY = false;
+    if (channel === "base" || channel === "emission") map.colorSpace = SRGBColorSpace;
+    map.anisotropy = Math.min(maxAnisotropy, 4);
+    onProgress?.(++loaded / total);
+    return map;
+  }
+  await Promise.all(Array.from(families, async family => {
+    const channels = ["base", "normal", "surface"];
+    if (family === "emissive") channels.push("emission");
+    atlases.set(family, await Promise.all(channels.map(channel => read(family, channel))));
+  }));
 
-  const materials = await Promise.all(Array.from(originals, async (original) => {
+  return originals => new Map(Array.from(originals, original => {
     const family = atlasFamilies.get(original.name);
     if (!family) throw new Error(`Missing stationery texture family: ${original.name}`);
-
-    const [base, normal, surface, emission] = await Promise.all([
-      getMap(family, "base", true),
-      getMap(family, "normal", false),
-      getMap(family, "surface", false),
-      family === "emissive" ? getMap(family, "emission", true) : null
-    ]);
-
+    const [base, normal, surface, emission] = atlases.get(family);
     const material = original.clone();
     material.color.set(0xffffff);
     material.map = base;
@@ -61,6 +62,4 @@ export async function loadStationeryMaterials(originals, maxAnisotropy, onProgre
     }
     return [original, material];
   }));
-
-  return new Map(materials);
 }

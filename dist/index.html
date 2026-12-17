@@ -23,9 +23,12 @@
   <meta name="twitter:image:alt" content="그렌라간과 격납고의 연구원을 합성한 3D 매트 페인팅">
   <link rel="image_src" href="https://jamin-yu-vfx.oakencoach16.chatgpt.site/assets/reel-2026-v02/gurren-lagann-share.jpg">
   <title>Ja Min Yu — VFX Portfolio</title>
-  <link rel="stylesheet" href="./styles.css?v=portfolio-139">
+  <link rel="stylesheet" href="./styles.css?v=145">
   <link rel="stylesheet" href="./archive.css?v=139">
-  <script type="module" src="./portfolio.js?v=portfolio-139"></script>
+  <link rel="preload" as="image" href="./assets/reel-2026-v02/opening.webp" fetchpriority="high">
+  <link rel="modulepreload" href="./locale.js?v=contact-layout-137">
+  <link rel="modulepreload" href="./projects.js?v=shot-notes-1">
+  <script type="module" src="./portfolio.js?v=145"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -83,32 +86,32 @@
           <button class="project-card" type="button" data-project="hangar" data-preview-frame="0" aria-pressed="true" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">01.</span>
             <span class="project-title" lang="en">3D Matte Painting</span>
-            <img src="./assets/reel-2026-v02/hangar.webp" alt="" width="1120" height="560">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/hangar.webp" alt="" width="1120" height="560">
           </button>
           <button class="project-card" type="button" data-project="laundromat" data-preview-frame="84" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">02.</span>
             <span class="project-title" lang="en">3D Matte Painting 2</span>
-            <img src="./assets/reel-2026-v02/laundromat.webp" alt="" width="1120" height="630">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/cards/laundromat.webp" alt="" width="1120" height="630">
           </button>
           <button class="project-card" type="button" data-project="cleanup" data-preview-frame="168" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">03.</span>
             <span class="project-title" lang="en">Removing</span>
-            <img src="./assets/reel-2026-v02/cleanup.webp" alt="" width="1120" height="560">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/cards/cleanup.webp" alt="" width="1120" height="560">
           </button>
           <button class="project-card" type="button" data-project="de-aging" data-preview-frame="252" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">04.</span>
             <span class="project-title" lang="en">De-aging</span>
-            <img src="./assets/reel-2026-v02/de-aging.webp" alt="" width="1120" height="560">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/cards/de-aging.webp" alt="" width="1120" height="560">
           </button>
           <button class="project-card" type="button" data-project="roto" data-preview-frame="336" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">05.</span>
             <span class="project-title" lang="en">Rotoscoping</span>
-            <img src="./assets/reel-2026-v02/roto.webp?v=notext-v008" alt="" width="1280" height="720">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/cards/roto.webp" alt="" width="1280" height="720">
           </button>
           <button class="project-card" type="button" data-project="selective-precomp" aria-pressed="false" aria-controls="selected-work">
             <span class="project-number" aria-hidden="true">06.</span>
             <span class="project-title" lang="en">Custom Tool</span>
-            <img src="./assets/reel-2026-v02/selective-precomp-thumb.png" alt="" width="1168" height="710">
+            <img loading="lazy" decoding="async" fetchpriority="low" src="./assets/reel-2026-v02/cards/selective-precomp-thumb.webp" alt="" width="1168" height="710">
           </button>
         </div>
       </div>
@@ -146,8 +149,7 @@
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
           </button>
           <div class="video-frame">
-            <video id="inline-video" controls playsinline preload="metadata" aria-labelledby="work-name"
-              src="./assets/reel-2026-v02/hangar.mp4?v=notext-v008-full" poster="./assets/reel-2026-v02/hangar.webp"></video>
+            <video id="inline-video" controls playsinline preload="none" aria-labelledby="work-name" poster="./assets/reel-2026-v02/hangar.webp"></video>
             <button class="video-play-overlay" type="button" data-play-surface aria-label="영상 재생"
               data-i18n="playVideo" data-i18n-attribute="aria-label" hidden>
               <span class="play-button-disc" aria-hidden="true"><span class="play-icon"></span></span>

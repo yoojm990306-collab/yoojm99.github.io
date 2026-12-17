@@ -1,9 +1,9 @@
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-137";
 import { projects } from "./projects.js?v=shot-notes-1";
-import { setupModelingGallery } from "./modeling-gallery.js?v=139";
+import { setupModelingGallery } from "./modeling-gallery.js?v=145";
 
-import { setupArchive } from "./archive.js?v=135";
-import { createComparison } from "./comparison.js?v=contact-layout-137";
+import { setupArchive } from "./archive.js?v=145";
+import { createComparison } from "./comparison.js?v=145";
 
 applyLanguage();
 const refreshArchive = setupArchive();
@@ -324,7 +324,10 @@ let pendingPreviewTime;
 function loadPreview() {
   if (heroClip.hasAttribute("src")) return;
   heroClip.preload = "metadata";
-  heroClip.src = `${mediaDirectory}/hero-preview.mp4?v=007`;
+  const compact = matchMedia("(max-width: 760px)").matches || navigator.connection?.saveData;
+  heroClip.src = compact
+    ? `${mediaDirectory}/hero-preview-mobile.mp4`
+    : `${mediaDirectory}/hero-preview.mp4?v=007`;
 }
 
 function syncHero() {

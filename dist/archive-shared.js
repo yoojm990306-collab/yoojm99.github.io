@@ -1,4 +1,4 @@
-import { catalog } from "./archive-catalog.js?v=4";
+import { catalog } from "./archive-catalog.js?v=145";
 
 const path = "./assets/archive/";
 const t = (ko, ja, en) => ({ ko, ja, en }[document.documentElement.lang] || ko);

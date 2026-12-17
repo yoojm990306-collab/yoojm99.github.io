@@ -1,4 +1,4 @@
-import { modelSizes } from "./model-sizes.js?v=portfolio-140";
+import { modelSizes } from "./model-sizes.js?v=145";
 
 function modelURL(name) {
   return new URL("./assets/modeling/" + name, import.meta.url);
@@ -9,13 +9,30 @@ function modelURL(name) {
 export function whenApproaching(stage, start, distance = 1100) {
   if (!("IntersectionObserver" in window)) return void start();
   const net = navigator.connection;
-  const limit = net?.saveData || /2g/.test(net?.effectiveType) ? 180 : distance;
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(e => e.isIntersecting)) return;
-    observer.disconnect();
-    void start();
-  }, { rootMargin: "240px 0px " + limit + "px" });
-  observer.observe(stage);
+  const metered = net?.saveData || /2g/.test(net?.effectiveType);
+  const limit = Math.min(distance, metered ? 64 : net?.effectiveType === "3g" ? 360 : 900);
+  // On a fresh detail page, keep bandwidth for the render. Once scrolling,
+  // start the active model while its preceding wire shot is still in view.
+  let observer;
+  let started = false;
+  function observe(ahead) {
+    observer?.disconnect();
+    observer = new IntersectionObserver(entries => {
+      if (started || !entries.some(e => e.isIntersecting)) return;
+      started = true;
+      window.removeEventListener("scroll", approach);
+      observer.disconnect();
+      void start();
+    }, { rootMargin: Math.min(180, ahead) + "px 0px " + ahead + "px" });
+    observer.observe(stage);
+  }
+  function approach() { if (!started) observe(limit); }
+  if (limit > 120 && !window.scrollY && !location.hash) {
+    observe(120);
+    window.addEventListener("scroll", approach, { once: true, passive: true });
+  } else {
+    approach();
+  }
 }
 
 // Check the actual response bytes. Some servers already unpack GLB files,
@@ -96,7 +113,14 @@ export async function startViewer(stage, viewer, detail, camera, progress) {
   if (!surface.getContext("webgl2", { alpha: true, antialias: true })) {
     throw new Error("WebGL2 unavailable");
   }
-  const engine = import("./model-viewer.js?v=portfolio-140");
+  // Start independent modules in the same round trip. The module cache
+  // shares the engine with the viewer and later modes on this page.
+  const engine = Promise.all([
+    import("./model-viewer.js?v=145"),
+    import("./assets/modeling/three-viewer.min.js?v=studio-v3")
+  ]);
+  if (detail.laundryStudio) import("./laundry-materials.js?v=wire-5").catch(() => {});
+  if (detail.stationeryTextures) import("./stationery-texture.js?v=145").catch(() => {});
   const urls = [detail.scene, detail.extraScene].filter(Boolean).map(modelURL);
   const weights = urls.map(url => modelSizes[url.pathname.split("/").pop()] || 1);
   const total = weights.reduce((a, b) => a + b, 0);
@@ -112,7 +136,7 @@ export async function startViewer(stage, viewer, detail, camera, progress) {
     prepared?.catch(() => {});
     return { url, prepared, transfer, report };
   });
-  const { showModelScene } = await engine;
+  const [{ showModelScene }] = await engine;
   progress.update(3);
   return showModelScene(stage, viewer, detail, camera, progress, jobs, surface);
 }

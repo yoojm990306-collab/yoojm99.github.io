@@ -809,13 +809,15 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
   pointer-events: none;
 }
 .scene-loading.is-switching { background: rgb(14 16 16 / 68%); }
-.scene-loading .model-viewer-status { padding: 0; line-height: 1.5; }
-.scene-leader {
+/* The dial alone occupies the centered grid cell. Localized labels and
+   mode changes never shift the progress indicator away from the canvas center. */
+.scene-loading .scene-leader { grid-area: 1 / 1; display: block; --loaded: 0; }
+.model-viewer-stage .scene-loading > .model-viewer-status {
   position: absolute;
-  bottom: calc(50% + .75rem + 11px);
-  left: 50%;
-  transform: translateX(-50%);
-  --loaded: 0;
+  inset: calc(50% + 54px) 0 auto;
+  margin: 0;
+  padding: 0 12px;
+  line-height: 1.5;
 }
 .leader-arc {
   stroke-dashoffset: calc(100 - var(--loaded));

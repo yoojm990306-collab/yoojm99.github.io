@@ -1,9 +1,9 @@
 import { index, work, image } from "./model-entry.js?v=139";
-import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-touch-v2";
+import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=contact-layout-137";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v3";
-import { modelingDetails } from "./modeling-details.js?v=portfolio-140";
+import { modelingDetails } from "./modeling-details.js?v=145";
 import { modelCameras } from "./model-cameras.js?v=140";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-140";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=145";
 
 applyLanguage();
 
@@ -86,7 +86,7 @@ if (detail) {
         progress.hide();
       }
     };
-    whenApproaching(stage, loadViewer, 1550);
+    whenApproaching(stage, loadViewer);
   } else {
     stage.closest("section").remove();
   }

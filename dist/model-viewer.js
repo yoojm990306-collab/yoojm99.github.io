@@ -3,7 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=portfolio-140";
+import { loadScene } from "./scene-loader.js?v=145";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -91,6 +91,25 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   let environmentLoad = detail.environment
     ? new HDRLoader().loadAsync(new URL(`./assets/modeling/${detail.environment}`, import.meta.url).href).catch(() => null)
     : null;
+  const backdropLoad = detail.textureBackground
+    ? new TextureLoader().loadAsync(new URL("./assets/modeling/" + detail.textureBackground, import.meta.url).href).catch(() => null)
+    : null;
+  const startMaps = async onProgress => {
+    const { prepareStationery } = await import("./stationery-texture.js?v=145");
+    const compact = matchMedia("(max-width: 760px)").matches || navigator.connection?.saveData;
+    return prepareStationery(compact, renderer.capabilities.getMaxAnisotropy(), onProgress);
+  };
+  // This work has separate atlas files. Decode them while its GLB streams.
+  let awaitingMaps = false;
+  let mapProgress = 0;
+  let earlyMaps;
+  if (detail.stationeryTextures && detail.textured) {
+    earlyMaps = startMaps(fraction => {
+      mapProgress = fraction;
+      if (awaitingMaps) progress.update(90 + 8 * fraction);
+    });
+    earlyMaps.catch(() => {}); // setMode handles failures and enables a retry.
+  }
   let model;
   let hallLights = false;
   try {
@@ -127,15 +146,14 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   } catch (error) {
     renderer.dispose();
     void environmentLoad?.then((texture) => texture?.dispose());
+    void backdropLoad?.then((texture) => texture?.dispose());
     throw error;
   }
 
   const scene = new Scene();
   const neutralBackground = new Color("#151717");
   // A screen-space color gradient stays outside the orbit, depth and shadow passes.
-  const backdrop = detail.textureBackground
-    ? await new TextureLoader().loadAsync(new URL("./assets/modeling/" + detail.textureBackground, import.meta.url).href).catch(() => null)
-    : null;
+  const backdrop = await backdropLoad;
   if (backdrop) backdrop.colorSpace = SRGBColorSpace;
   scene.background = neutralBackground;
   // Keep Maya's light blockers out of the camera framing and material switches.
@@ -715,11 +733,12 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
 
   const loadTexture = async (initial) => {
     if (!detail.stationeryTextures) return new Map([...meshes.values()].map((material) => [material, material]));
-    const { loadStationeryMaterials } = await import("./stationery-texture.js?v=film-loader-1");
-    return loadStationeryMaterials(new Set(meshes.values()), renderer.capabilities.getMaxAnisotropy(), fraction => {
-      if (initial) progress.update(90 + 8 * fraction);
-      else progress.update(98 * fraction, "texture");
-    });
+    const maps = earlyMaps ?? startMaps(fraction => progress.update(98 * fraction, "texture"));
+    earlyMaps = null;
+    awaitingMaps = initial;
+    if (initial) progress.update(90 + 8 * mapProgress);
+    const apply = await maps;
+    return apply(new Set(meshes.values()));
   };
 
   const updateModeControls = (mode) => {
