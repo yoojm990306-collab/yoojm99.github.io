@@ -85,11 +85,19 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   const pmrem = new PMREMGenerator(renderer);
   const environmentMap = await environmentLoad;
   progress.update(85);
+  // The production probe lights the textured model only. Keep the original
+  // neutral studio on clay and wire, and the solid background in every mode.
+  let reflectionProbe;
   if (environmentMap) {
-    scene.environment = pmrem.fromEquirectangular(environmentMap).texture;
-    scene.environmentIntensity = 0.53;
+    const filtered = pmrem.fromEquirectangular(environmentMap).texture;
+    if (detail.textureStudio) reflectionProbe = filtered;
+    else {
+      scene.environment = filtered;
+      scene.environmentIntensity = 0.53;
+    }
     environmentMap.dispose();
-  } else {
+  }
+  if (!scene.environment) {
     const studio = new RoomEnvironment();
     scene.environment = pmrem.fromScene(studio, 0.04, 0.1, 100, { size: 128 }).texture;
     scene.environmentIntensity = 0.43;
@@ -619,6 +627,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     }
   });
   const defaultExposure = renderer.toneMappingExposure;
+  const neutralStudio = scene.environment;
   const textureEnvironment = scene.environmentIntensity;
   const setMode = async (mode, showStatus = true) => {
     const request = ++selection;
@@ -636,6 +645,16 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       if (mode === "wire") await (wirePromise ??= loadWire());
       const textures = mode === "texture" ? await (texturePromise ??= loadTexture(!showStatus)) : null;
       if (request !== selection) return;
+      if (reflectionProbe) {
+        const lit = mode === "texture";
+        const studio = detail.textureStudio;
+        scene.environment = lit ? reflectionProbe : neutralStudio;
+        scene.environmentIntensity = lit ? studio.intensity : textureEnvironment;
+        key.intensity = lit ? studio.key : (detail.shadows?.intensity ?? 2.45);
+        if (studioRim) studioRim.intensity = lit ? studio.rim : detail.studioFill.rim;
+        bounce.intensity = lit ? studio.bounce : .54;
+        fill.intensity = lit ? studio.fill : detail.studioFill.fill;
+      }
       if (detail.studioFill?.colors) {
         const colors = mode === "texture" ? detail.studioFill.colors : ["#fff1df", "#dfebff", "#d3e6ff"];
         key.color.set(colors[0]);

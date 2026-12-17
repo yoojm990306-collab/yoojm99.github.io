@@ -23,20 +23,21 @@
 .hg .model-viewer-stage canvas,
 .hg .hg-still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hg .hg-still { object-fit: contain; }
-.hg .hg-passes { margin-top: clamp(28px, 3.6vw, 60px); }
-.hg .hg-tabs { display: flex; flex-wrap: wrap; margin-bottom: 16px; }
-.hg .hg-tabs button { margin: 0 -1px -1px 0; }
-.hg .hg-tabs button:not([aria-pressed=true]):hover { z-index: 1; }
-.hg .hg-passes img, .hg .hg-mask img { width: 100%; height: auto; aspect-ratio: auto 16 / 9; object-fit: contain; background: var(--surface); }
-.hg .hg-passes figcaption { margin-top: 12px; min-height: 1.6em; color: var(--muted); line-height: 1.62; word-break: var(--word-break); }
-.hg .hg-mask { align-items: center; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
-.hg-mask-frame { position: relative; border: 1px solid var(--line); }
-.hg .hg-mask .hg-selection {
-  position: absolute; inset: 0; opacity: 0;
-  background: var(--accent); mask: url("./assets/hangar/mask.webp") center/100% 100% luminance;
-  transition: opacity .18s ease;
+.hg .hg-loop {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  margin-top: clamp(28px, 3.6vw, 60px);
+  object-fit: contain; background: var(--surface); cursor: pointer;
 }
-.hg-mask-frame.is-overlay .hg-selection { opacity: .76; }
+.hg-loop:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.hg .hg-mask { align-items: center; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.hg-mask-frame { display: block; width: 100%; height: auto; background: #000; border: 1px solid var(--line); }
+.hg-mask-frame .hg-beauty { opacity: 0; }
+.hg-mask-frame .hg-selection { fill: white; }
+.hg-mask-frame.is-overlay .hg-beauty { opacity: 1; }
+.hg-mask-frame.is-overlay .hg-selection { fill: var(--accent); opacity: .44; }
+@media (prefers-reduced-motion: no-preference) {
+  .hg-mask-frame .hg-selection, .hg-mask-frame .hg-beauty { transition: opacity .2s ease, fill .2s ease; }
+}
 .hg-mask button { margin-top: 20px; font-size: .9rem; }
 .hg .hg-mask p { margin-top: 18px; }
 /* Both sides keep the identical film gate. Only the reveal boundary moves. */
@@ -115,8 +116,6 @@
   .hg .hg-intro, .hg .hg-mask { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .hg .hg-mask figcaption { grid-row: 1; }
   .hg .model-viewer-button { font-size: .865rem; padding: 10px; }
-  .hg .hg-tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
-  .hg .hg-tabs button { font-size: clamp(.65rem, 2.7vw, .9rem); padding-inline: 1px; }
   .hg-divider i { width: 34px; height: 34px; }
 }
 @media (max-width: 410px) {

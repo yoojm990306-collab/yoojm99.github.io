@@ -1,0 +1,29 @@
+/* Shared by compositing, custom tool and modeling details. Keep the full
+   width of the header opaque when the viewer or a still scrolls under it. */
+:root { --header-height: 70px; }
+.detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: var(--background);
+}
+.detail-header .process-site-header { min-height: var(--header-height); }
+.detail-header .identity { white-space: nowrap; }
+.detail-header .language-control { position: relative; flex: none; }
+.detail-header .process-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  word-break: var(--word-break);
+}
+@media (max-width: 620px), (max-height: 500px) {
+  :root { --header-height: 56px; }
+  .detail-header .process-back { max-width: none; font-size: .8125rem; }
+}
+@media (max-width: 360px) {
+  .detail-header .process-site-header { gap: 7px; }
+  .detail-header .identity { letter-spacing: .05em; font-size: .75rem; }
+}
+/* Chapter headings already have their own top padding. Leave the divider
+   just below the bar, without exposing part of the previous heading. */
+#compositing-breakdown-stages > section { scroll-margin-top: 0; }

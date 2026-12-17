@@ -1,9 +1,14 @@
+// Linear-light probe combining the industrial windows of Peppermint Powerplant
+// with a smaller Minedump Flats sky contribution. Its sun is peak limited
+// before PMREM filtering to avoid unstable sub-pixel glints during orbit.
+const environment = "hangar-light.hdr?v=dome-1";
 export const hangarModels = {
   robot: {
     scene: 'gurren-lagann.glb.gz?v=frame-4', visor: true,
     direction: [.335, -.215, 1], textured: true, batchOrbit: true,
     nearClip: .025, orbit: {speed: .56, zoom: .85, maxPolar: .59 * Math.PI},
-    finishMaterial: robotFinish,
+    finishMaterial: robotFinish, environment,
+    textureStudio: { intensity: 1.08, key: 2.7, rim: 2.6, bounce: .29, fill: .17 },
     shadows: {direction: [-1, .24, .7], intensity: 3.85, size: 1024, normalBias: .002, bias: -.0001},
     textureExposure: 1.25, bakedOcclusion: true,
     studioFill: {env: .71, fill: .16, rim: 3.3, colors: ["#fff2ec", "#99c9ee", "#b0e0ff"]}
@@ -11,7 +16,8 @@ export const hangarModels = {
   hangar: {
     scene: 'hangar.glb.gz?v=frame-4',
     textured: true, batchOrbit: true, textureExposure: 1.24, bakedOcclusion: true,
-    finishMaterial: hangarFinish,
+    finishMaterial: hangarFinish, environment,
+    textureStudio: { intensity: .84, key: 2.23, rim: 1.52, bounce: .36, fill: .86 },
     studioFill: {env: .86, fill: .99, rim: 1.5, colors: ["#d3efff", "#b0ceed", "#f8ddcd"]},
     camera: {
       position: [.646596, -.237382, 1.455366],
@@ -39,7 +45,10 @@ function robotFinish(material) {
         ruby.b += .009 * diffuseColor.r;
         diffuseColor.rgb = mix(diffuseColor.rgb, ruby, lacquer);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(roughnessFactor * .87 + .15, .33, 1.0);`)
+        roughnessFactor = clamp(roughnessFactor * .88 + .026 - lacquer * .032, .205, 1.0);`)
+      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+        metalnessFactor = min(1.0, metalnessFactor * 1.13);
+        metalnessFactor = mix(metalnessFactor, 1.0, .16 * lacquer);`)
       // Widen thin specular peaks where the sampled normal varies rapidly.
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         vec3 nx = dFdx(normal), ny = dFdy(normal);
@@ -101,7 +110,9 @@ function hangarFinish(material) {
         bayPoint = (modelMatrix * vec4(position, 1.0)).xyz;`);
     shader.fragmentShader = "varying vec3 bayPoint;\n" + shader.fragmentShader
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(roughnessFactor * .90 + .115, .36, 1.);`)
+        roughnessFactor = clamp(roughnessFactor * .9 + .048, .32, 1.);`)
+      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, max(.255,roughnessFactor * .80),metalnessFactor);`)
       .replace("#include <tonemapping_fragment>", `#include <tonemapping_fragment>
         float high = smoothstep(-.42, .94, bayPoint.y);
         float rear = 1. - smoothstep(-1.8, -.38, bayPoint.z);

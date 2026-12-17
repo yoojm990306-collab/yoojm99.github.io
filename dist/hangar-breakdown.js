@@ -1,10 +1,9 @@
-import { hangarModels } from "./hangar-models.js?v=frame-4";
-import { hangarCopy } from "./hangar-copy.js?v=wipe-6";
-import { localize } from "./locale.js?v=contact-layout-v1";
+import { hangarModels } from "./hangar-models.js?v=studio-98";
+import { hangarCopy } from "./hangar-copy.js?v=glass-loop-2";
+import { localize, translate } from "./locale.js?v=contact-layout-v1";
 import { createSceneProgress } from "./scene-loader.js?v=frame-4";
 
 const assets = "./assets/hangar/";
-const passes = {beauty: "Beauty", diffuse: "Diffuse", specular: "Specular", reflect: "Reflection", composite: "Composite"};
 
 function chapter(number, name, key) {
   return `<header class="hg-intro">
@@ -62,7 +61,7 @@ function useStills(viewer, id, name) {
     for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.sceneMode === mode));
     viewer.querySelector("[data-texture-note]").hidden = mode !== "texture";
     const model = visor?.getAttribute("aria-pressed") === "true" ? "shades" : id;
-    image.src = assets + model + (mode === "texture" ? "" : "-" + mode) + ".webp?v=wire-5";
+    image.src = assets + model + (mode === "texture" ? "" : "-" + mode) + ".webp?v=studio-98";
   }
   for (const b of buttons) {
     b.disabled = false;
@@ -108,7 +107,7 @@ function addViewer(container, id, name) {
   async function start() {
     progress.start();
     try {
-      const { showModelScene } = await import("./model-viewer.js?v=wire-5");
+      const { showModelScene } = await import("./model-viewer.js?v=studio-98");
       progress.update(3);
       const model = hangarModels[id];
       await showModelScene(stage, viewer, model, model.camera, progress);
@@ -136,24 +135,24 @@ export function createHangarBreakdown(root) {
       <div class="hg-scenes"></div>
     </section>
     <section aria-labelledby="hg-aov">${chapter("02","AOV Compositing","aov")}
-      <figure class="hg-passes">
-        <div class="hg-tabs" role="group" aria-label="AOV">
-          ${Object.entries(passes).map(([key, name]) =>
-            `<button class="model-viewer-button" type="button" data-pass="${key}" lang="en" aria-pressed="false">${name}</button>`).join("")}
-        </div>
-        <img loading="lazy" decoding="async" width="1920" height="1080" alt="">
-        <figcaption aria-live="polite"></figcaption>
-      </figure>
+      <video class="hg-loop" muted autoplay loop playsinline preload="metadata" width="1920" height="1080"
+        tabindex="0" aria-keyshortcuts="Space Enter" poster="${assets}aov-poster.webp" src="${assets}aov.mp4"></video>
       ${comparison("lens")}
     </section>
     <section aria-labelledby="hg-glass">${chapter("03","Glass Reflection","glass")}
       <figure class="hg-mask">
-        <div class="hg-mask-frame">
-          <img src="${assets}mask.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-          <span class="hg-selection" aria-hidden="true"></span>
-        </div>
+        <svg class="hg-mask-frame" viewBox="0 0 1920 1080" role="img" id="hg-glass-mask">
+          <defs>
+            <mask id="hg-pane" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" mask-type="luminance">
+              <image width="1920" height="1080" href="${assets}mask.webp" style="filter: invert(1)"/>
+            </mask>
+          </defs>
+          <image class="hg-beauty" width="1920" height="1080" href="${assets}beauty.webp"/>
+          <!-- Cut through the solid lower sill to exclude the floor from the inverted matte. -->
+          <path class="hg-selection" d="M0 0H1920V961L0 935Z" mask="url(#hg-pane)"/>
+        </svg>
         <figcaption><h4 lang="en">Cryptomatte</h4><p data-hcopy="mask"></p>
-          <button type="button" class="model-viewer-button" data-hcopy="overlay" aria-pressed="false"></button>
+          <button type="button" class="model-viewer-button" aria-controls="hg-glass-mask" aria-pressed="false"></button>
         </figcaption>
       </figure>
       ${comparison("glass")}
@@ -165,26 +164,52 @@ export function createHangarBreakdown(root) {
 
   const matte = root.querySelector(".hg-mask-frame");
   const overlay = root.querySelector(".hg-mask button");
-  overlay.hidden = !CSS.supports("mask-mode", "luminance");
+  let copy = hangarCopy.ko;
+  function updateMask() {
+    const showRender = overlay.getAttribute("aria-pressed") === "true";
+    matte.classList.toggle("is-overlay", showRender);
+    matte.setAttribute("aria-label", showRender ? copy.overlayAlt : copy.maskAlt);
+    overlay.textContent = showRender ? copy.maskOnly : copy.overlay;
+  }
   overlay.addEventListener("click", () => {
-    const enabled = matte.classList.toggle("is-overlay");
-    matte.querySelector("img").src = assets + (enabled ? "beauty.webp" : "mask.webp");
-    overlay.setAttribute("aria-pressed", String(enabled));
+    overlay.setAttribute("aria-pressed", String(overlay.getAttribute("aria-pressed") !== "true"));
+    updateMask();
   });
 
-  let copy = hangarCopy.ko;
-  const passFrame = root.querySelector(".hg-passes img");
-  const caption = root.querySelector(".hg-passes figcaption");
-  const tabs = root.querySelectorAll("[data-pass]");
-  function showPass(key) {
-    for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.pass === key));
-    passFrame.src = assets + key + ".webp";
-    passFrame.alt = passes[key];
-    caption.dataset.hcopy = key;
-    caption.textContent = copy[key];
+  const clip = root.querySelector(".hg-loop");
+  clip.muted = true;
+  clip.defaultPlaybackRate = clip.playbackRate = 0.8;
+  let inView = !("IntersectionObserver" in window);
+  let userPaused = false;
+  const updatePlayback = () => {
+    const action = clip.paused ? translate("play", "재생") : translate("pause", "일시 정지");
+    clip.setAttribute("aria-label", "AOV Compositing · " + action);
+  };
+  const syncPlayback = () => {
+    if (!inView || document.hidden || userPaused) clip.pause();
+    else clip.play().catch(updatePlayback);
+  };
+  const togglePlayback = () => {
+    userPaused = !clip.paused;
+    syncPlayback();
+  };
+  clip.addEventListener("play", updatePlayback);
+  clip.addEventListener("pause", updatePlayback);
+  clip.addEventListener("click", togglePlayback);
+  clip.addEventListener("keydown", event => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (!event.repeat) togglePlayback();
+  });
+  if ("IntersectionObserver" in window) {
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    });
+    visibility.observe(clip);
   }
-  for (const b of tabs) b.addEventListener("click", () => showPass(b.dataset.pass));
-  showPass("beauty");
+  document.addEventListener("visibilitychange", syncPlayback);
+  syncPlayback();
 
   const refresh = [...root.querySelectorAll(".hg-wipe")].map(figure => {
     const slider = figure.querySelector("input");
@@ -224,9 +249,10 @@ export function createHangarBreakdown(root) {
   });
   return lang => {
     copy = hangarCopy[lang] ?? hangarCopy.ko;
+    updatePlayback();
     for (const node of root.querySelectorAll("[data-hcopy]")) node.textContent = copy[node.dataset.hcopy];
     for (const label of root.querySelectorAll(".eyebrow span")) label.lang = lang;
-    root.querySelector(".hg-mask img").alt = copy.maskAlt;
+    updateMask();
     for (const update of refresh) update();
   };
 }

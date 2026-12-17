@@ -1061,7 +1061,6 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .compositing-breakdown { margin-top: clamp(45px, 7vw, 100px); }
 .compositing-breakdown > h2 { margin: 0 0 22px; font-size: clamp(2.45rem, 5vw, 5rem); letter-spacing: -.055em; }
 .stage-stills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 8px; }
-.process-secondary-film { margin-top: clamp(24px, 4vw, 56px); }
 .process-stages {
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.65fr);
