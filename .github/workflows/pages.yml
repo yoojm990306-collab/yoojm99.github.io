@@ -18,6 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+        id: pages
+      - name: Set the Pages share URL and default language
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 .github/scripts/prepare-pages.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
