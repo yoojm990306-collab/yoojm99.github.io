@@ -40,9 +40,9 @@ export const compositingBreakdowns = {
     },
     {
       stills: ["laundry-on", "laundry-off"],
-      ko: ["정전 전후 조명", "공간의 밝기와 색온도, 세탁기에 남는 빛을 조절했습니다. 인물은 로토로 보정 구역을 나눠 밝은 버전과 어두운 버전을 만들고, 소등 후에 남는 빛을 부위별로 더했습니다.", "점등 컷과 정전 직후의 소등 컷"],
-      ja: ["停電前後の照明", "空間の明るさと色温度、洗濯機に残る光を調整しました。人物はロトで部位を分けて点灯時と消灯時のバージョンを作り、消灯後に残る光を部分ごとに加えました。", "点灯時と停電直後のカット"],
-      en: ["Lighting before and after the outage", "I adjusted the room’s brightness and color temperature, along with the light remaining on the machines. I used roto to light the performer by region for both states and added selective highlights after the lights went out.", "The lit room and the moment after the power cut"],
+      ko: ["정전 전후 조명", "공간의 밝기와 색온도, 세탁기에 남는 빛을 조절했습니다. 인물은 로토로 보정 구역을 나눠 밝은 버전과 어두운 버전을 만들고, 소등 장면에는 WHIK Studio의 Light Paint로 인물에 남는 빛을 더했습니다.", "점등 컷과 정전 직후의 소등 컷"],
+      ja: ["停電前後の照明", "空間の明るさと色温度、洗濯機に残る光を調整しました。人物はロトで部位を分けて点灯時と消灯時のバージョンを作り、消灯後の人物に残る光をWHIK StudioのLight Paintで描き足しました。", "点灯時と停電直後のカット"],
+      en: ["Lighting before and after the outage", "I adjusted the room’s brightness and color temperature, along with the light remaining on the machines. I used roto to light the performer by region for both states and used Light Paint in WHIK Studio to add the highlights that remained after the lights went out.", "The lit room and the moment after the power cut"],
     },
     {
       stills: ["laundry-shadow"],
@@ -74,9 +74,9 @@ export const compositingBreakdowns = {
   "de-aging": [
     {
       stills: ["de-aging-face"],
-      ko: ["얼굴과 목 매트", "WHIK으로 만든 디에이징 소스를 원본 영상에 불러오고, 로토와 채널 매트로 얼굴·목의 보정 범위를 정했습니다. Dilate와 EdgeBlur로 매트 경계를 다듬어 원본에 섞었습니다.", "얼굴과 목의 보정 결과가 함께 보이는 프레임"],
-      ja: ["顔と首のマット", "WHIKで作成したディエイジング素材を元の映像に読み込み、ロトとチャンネルマットで顔と首の補正範囲を決めました。DilateとEdgeBlurで境界を整えて元の映像になじませました。", "顔と首の補正結果が同時に見えるフレーム"],
-      en: ["Face and neck mattes", "I brought the WHIK de-aging footage into Nuke and defined the treatment areas with roto and channel mattes. I refined the edges with Dilate and EdgeBlur before blending them into the plate.", "A frame showing the treatment on both the face and neck"],
+      ko: ["얼굴과 목 매트", "WHIK Studio의 Face Map으로 만든 디에이징 플레이트에서 필요한 부분만 패치로 분리했습니다. 로토와 채널 매트로 얼굴과 목의 보정 범위를 정했습니다. Dilate와 EdgeBlur로 매트 경계를 다듬어 원본에 섞었습니다.", "얼굴과 목의 보정 결과가 함께 보이는 프레임"],
+      ja: ["顔と首のマット", "WHIK StudioのFace Mapで作成したプレートから必要な部分だけをパッチとして切り出し、ロトとチャンネルマットで顔と首の補正範囲を決めました。DilateとEdgeBlurで境界を整えて元の映像になじませました。", "顔と首の補正結果が同時に見えるフレーム"],
+      en: ["Face and neck mattes", "I isolated patches from the de-aged plate I made with Face Map in WHIK Studio. In Nuke I defined the treatment areas with roto and channel mattes. I refined the edges with Dilate and EdgeBlur before blending them into the plate.", "A frame showing the treatment on both the face and neck"],
     },
     {
       stills: ["de-aging-neck"],

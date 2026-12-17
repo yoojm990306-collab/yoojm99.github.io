@@ -1,7 +1,8 @@
+import { compositingNotes, notesLabels } from "./compositing-notes.js?v=shot-notes-1";
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-v1";
-import { projects } from "./projects.js?v=compositing-review-v1";
+import { projects } from "./projects.js?v=shot-notes-1";
 import { createComparison } from "./comparison.js?v=contact-layout-v1";
-import { compositingBreakdowns } from "./compositing-breakdowns.js?v=compositing-review-v1";
+import { compositingBreakdowns } from "./compositing-breakdowns.js?v=shot-notes-1";
 
 applyLanguage();
 
@@ -97,9 +98,45 @@ function updateToolCase(copy, lang) {
   if (wasPlaying) video.play().catch(() => {});
 }
 
+const projectOrder = Object.keys(projects);
+const projectIndex = projectOrder.indexOf(projectId);
+const neighbors = document.querySelector("#process-neighbors");
+const noteTemplate = document.querySelector("#shot-note-template");
+
+function setNeighbor(direction, offset, label, lang) {
+  const id = projectOrder[(projectIndex + offset + projectOrder.length) % projectOrder.length];
+  const entry = projects[id];
+  const link = neighbors.querySelector(`[rel="${direction}"]`);
+  link.href = `./process.html?project=${encodeURIComponent(id)}&lang=${lang}`;
+  link.setAttribute("aria-label", `${label} · ${entry.title}`);
+  link.querySelector("img").src = entry.overviewImage ?? `${mediaDirectory}/${id}.webp`;
+  link.querySelector(".model-neighbor-preview span").textContent = entry.title;
+}
+
+function renderNotes(lang) {
+  const labels = notesLabels[lang] ?? notesLabels.ko;
+  document.querySelector("#shot-notes-title").textContent = labels[0];
+  const entries = compositingNotes[projectId].map((entry, index) => {
+    const [title, ...paragraphs] = entry[lang] ?? entry.ko;
+    const article = noteTemplate.content.cloneNode(true);
+    article.querySelector(".shot-number").textContent = String(index + 1).padStart(2, "0");
+    article.querySelector(".shot-topic").textContent = title;
+    article.querySelectorAll("dl > div").forEach((row, i) => {
+      row.querySelector("dt").textContent = labels[i + 1];
+      row.querySelector("dd").textContent = paragraphs[i];
+    });
+    return article;
+  });
+  document.querySelector("#shot-notes-list").replaceChildren(...entries);
+  neighbors.setAttribute("aria-label", labels[4]);
+  setNeighbor("prev", -1, translate("modelPrevious", "이전 작품"), lang);
+  setNeighbor("next", 1, translate("modelNext", "다음 작품"), lang);
+}
+
 function updateLanguage() {
   const copy = translate(projectId, project);
   const lang = document.documentElement.lang;
+  renderNotes(lang);
   summary.textContent = copy.summary;
   videoCaption.textContent = isTool ? translate("toolDemo", "실행 영상") : translate("processVideo", "작품 영상");
   stepsTitle.textContent = isTool ? translate("toolSteps", "사용 방법") : translate("processTitle", "제작과정");

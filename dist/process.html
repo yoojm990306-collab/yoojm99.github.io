@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0c0c">
   <meta name="description" content="유자민의 VFX 작품 제작과정">
   <title>제작과정 — Ja Min Yu</title>
-  <link rel="stylesheet" href="./styles.css?v=compositing-review-v1">
-  <script type="module" src="./process.js?v=contact-layout-v1"></script>
+  <link rel="stylesheet" href="./styles.css?v=shot-notes-1">
+  <script type="module" src="./process.js?v=shot-notes-1"></script>
 </head>
 <body class="process-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -51,6 +51,20 @@
       <video id="process-video" controls playsinline preload="metadata" poster="./assets/reel-2026-v02/hangar.webp" aria-labelledby="process-video-caption"></video>
       <figcaption id="process-video-caption">작품 영상</figcaption>
     </figure>
+    <section class="shot-notes" aria-labelledby="shot-notes-title">
+      <h2 id="shot-notes-title"></h2>
+      <div id="shot-notes-list"></div>
+    </section>
+    <template id="shot-note-template">
+      <article class="shot-note">
+        <h3><span class="shot-number" aria-hidden="true"></span><span class="shot-topic"></span></h3>
+        <dl>
+          <div><dt></dt><dd></dd></div>
+          <div><dt></dt><dd></dd></div>
+          <div><dt></dt><dd></dd></div>
+        </dl>
+      </article>
+    </template>
     <div id="tool-case-chapters" hidden>
       <section class="case-section" data-tool-case="inputs" aria-labelledby="tool-case-inputs-title">
         <div class="case-copy">
@@ -101,6 +115,20 @@
       </div>
       <ol id="process-steps" class="process-step-list"></ol>
     </section>
+    <nav id="process-neighbors" aria-label="다른 Nuke 작품">
+      <a rel="prev" class="modeling-arrow modeling-arrow-prev model-detail-arrow">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+        <span class="model-neighbor-preview" aria-hidden="true">
+          <img alt="" decoding="async"><span lang="en"></span>
+        </span>
+      </a>
+      <a rel="next" class="modeling-arrow modeling-arrow-next model-detail-arrow">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+        <span class="model-neighbor-preview" aria-hidden="true">
+          <img alt="" decoding="async"><span lang="en"></span>
+        </span>
+      </a>
+    </nav>
     <div class="process-bottom">
       <a class="tool-action tool-action-primary" id="process-tool-download" href="./assets/tools/selective_precomp_run.py"
         download="selective_precomp_run.py" data-i18n="downloadToolScript" hidden>스크립트 다운로드</a>

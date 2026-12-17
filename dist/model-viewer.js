@@ -5,9 +5,9 @@ import {
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
 
 // Large scenes are stored losslessly. Some static hosts also decode gzip in transit.
-async function loadScene(loader, url) {
+async function loadScene(loader, url, refresh = false) {
   if (!url.pathname.endsWith(".glb.gz")) return loader.loadAsync(url.href);
-  const response = await fetch(url);
+  const response = await fetch(url, refresh ? { cache: "reload" } : {});
   if (!response.ok) throw new Error("Scene request failed (" + response.status + ")");
   const payload = await response.blob();
   const header = new Uint8Array(await payload.slice(0, 2).arrayBuffer());
@@ -40,11 +40,35 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     : null;
   let model;
   try {
-    const gltf = await loadScene(loader, modelUrl);
+    const loadPart = async (url, extra = false) => {
+      if (!detail.laundryStudio) return loadScene(loader, url);
+      const { prepareLaundry } = await import("./laundry-materials.js?v=laundry-panels-v4");
+      for (const refresh of [false, true]) {
+        try {
+          const part = await loadScene(loader, url, refresh);
+          await prepareLaundry(part, extra);
+          return part;
+        } catch (error) {
+          if (refresh) throw error;
+          console.warn("Retrying incomplete laundry asset", url.pathname, error);
+        }
+      }
+    };
+    const gltf = await loadPart(modelUrl);
     model = gltf.scene;
+    // Restore the separately exported, original Cosmos proxy geometry while
+    // retaining the Maya authored scene, its materials, and camera exactly.
+    if (detail.extraScene) {
+      const extraUrl = new URL(`./assets/modeling/${detail.extraScene}`, import.meta.url);
+      const extra = await loadPart(extraUrl, true);
+      (model.getObjectByName("Laundry_Source_G") ?? model).add(extra.scene);
+    }
     const view = model.userData.environmentView;
     if (Number.isInteger(view)) {
-      environmentLoad = embeddedEnvironment(gltf, view).catch(() => null);
+      environmentLoad = embeddedEnvironment(gltf, view).catch((error) => {
+        if (detail.burnerStudio || detail.laundryStudio) console.warn("Model HDR loading failed:", error);
+        return null;
+      });
     }
   } catch (error) {
     renderer.dispose();
@@ -79,7 +103,8 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   // include them in the orbit bounds, the main view, or the wireframe.
   const streetLights = [];
   const cards = detail.reflections && model.getObjectByName(detail.reflections.group);
-  if (cards) {
+  if (cards || detail.mobileTextureLimit) {
+    const limit = detail.mobileTextureLimit ?? 960;
     // Keep GPU texture memory bounded on phones. Shared textures (including
     // packed metallic/roughness maps) must be resized only once.
     if (window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches &&
@@ -89,13 +114,13 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
         if (!object.isMesh) return;
         const m = object.material;
         for (const map of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap]) {
-          if (map?.image instanceof ImageBitmap && map.image.width > 960) sources.add(map.source);
+          if (map?.image instanceof ImageBitmap && map.image.width > limit) sources.add(map.source);
         }
       });
       for (const source of sources) {
         const old = source.data;
         const small = await createImageBitmap(old, {
-          resizeWidth: 960, resizeHeight: Math.round(960 * old.height / old.width),
+          resizeWidth: limit, resizeHeight: Math.round(limit * old.height / old.width),
           resizeQuality: "high", colorSpaceConversion: "none", premultiplyAlpha: "none"
         }).catch(() => null);
         if (small) {
@@ -105,6 +130,8 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
         }
       }
     }
+  }
+  if (cards) {
     const probe = new Scene();
     probe.background = new Color("#211913");
     probe.add(cards);
@@ -195,9 +222,14 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     edges.visible = false;
     edges.traverse(setLineStyle);
   }
-  scene.add(model, key, fill, new HemisphereLight("#f4f4ef", "#646c72", 0.22));
+  const bounce = new HemisphereLight("#f4f4ef", "#646c72", 0.22);
+  scene.add(model, key, fill, bounce);
 
   const canvas = renderer.domElement;
+  if (detail.burnerStudio || detail.laundryStudio) {
+    canvas.dataset.environment = environmentMap ? "embedded-hdr" : "studio-fallback";
+    canvas.dataset.directLight = key.isDirectionalLight ? "directional" : "none";
+  }
   canvas.hidden = true;
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-labelledby", "model-viewer-title");
@@ -233,7 +265,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     key.shadow.mapSize.setScalar(detail.shadows.size ?? 1024);
     key.shadow.bias = detail.shadows.bias ?? -0.0002;
     key.shadow.normalBias = detail.shadows.normalBias ?? 0.006;
-    key.shadow.radius = 2.5;
+    key.shadow.radius = (detail.burnerStudio || detail.laundryStudio) ? 6.0 : 2.5;
   }
   const startDirection = new Vector3(...(detail.direction ?? [0.24, 0.20, 1])).normalize();
   const renderPosition = renderCamera && new Vector3(...renderCamera.position);
@@ -260,14 +292,19 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     : 0;
   controls.maxPolarAngle = Math.min(Math.PI, Math.max(Math.PI * 0.51, initialPolarAngle + 0.08));
 
+  // The Classroom camera starts only a few centimetres above the floor.
+  if (detail.interiorOrbit && renderForward) {
+    controls.rotateSpeed = 0.52;
+    controls.maxPolarAngle = initialPolarAngle + 0.032;
+  }
+
   // Initial sizing and OrbitControls both trigger changes before the first
   // material is ready. Draw the dense scene once, with the intended camera.
-  // OrbitControls can emit several updates during one display frame, including
-  // the reset click. Draw the latest camera once for the dense street scene.
+  // Coalesce multiple orbit updates in one frame on the more detailed scenes.
   let queued = false;
   const paint = () => {
     if (canvas.hidden || queued) return;
-    if (!cards) {
+    if (!cards && !detail.batchOrbit) {
       renderer.render(scene, camera);
       return;
     }
@@ -336,10 +373,42 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     if (!object.isMesh) return;
     meshes.set(object, object.material);
     if (detail.shadows) {
-      object.castShadow = !omit.has(object.name) && !(detail.reflections && object.material.transparent);
+      object.castShadow = !omit.has(object.name) && !((detail.reflections || detail.daylight || detail.burnerStudio || detail.laundryStudio) && object.material.transparent);
       object.receiveShadow = true;
     }
   });
+  if (detail.burnerStudio || detail.laundryStudio) {
+    const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    for (const mat of new Set(meshes.values())) {
+      for (const tex of [mat.map, mat.normalMap, mat.roughnessMap]) {
+        if (tex) tex.anisotropy = filtering;
+      }
+    }
+  }
+  if (detail.daylight) {
+    // The classroom is static. Approximate the two broad patches of warm
+    // window bounce in room coordinates, before applying baked occlusion.
+    const filtering = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    for (const mat of new Set(meshes.values())) {
+      if (mat.map) mat.map.anisotropy = filtering;
+      if (mat.name === "Parquet") mat.roughness *= 0.78;
+      mat.onBeforeCompile = (shader) => {
+        const varying = "varying vec3 vRoom;\n";
+        shader.vertexShader = varying + shader.vertexShader.replace(
+          "#include <begin_vertex>", "#include <begin_vertex>\n vRoom = position;"
+        );
+        shader.fragmentShader = varying + shader.fragmentShader.replace(
+          "#include <aomap_fragment>",
+          `vec3 boardOffset = (vRoom - vec3(0.24, 0.08, 0.84)) * vec3(1.72, 2.95, 2.6);
+          vec3 windowOffset = (vRoom - vec3(0.52, -0.03, 0.36)) * vec3(2.9, 2.65, 2.1);
+          float bounce = 1.4 * exp(-dot(boardOffset, boardOffset))
+                       + 1.28 * exp(-dot(windowOffset, windowOffset));
+          reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.62, 0.28) * bounce;
+          #include <aomap_fragment>`
+        );
+      };
+    }
+  }
   const original = meshes.values().next().value;
   // A landscape viewer sees past the edges of the portrait render. Repeat the
   // tabletop around its center at the original UV density in texture mode only.
@@ -366,8 +435,8 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   // The source meshes still write depth so they occlude lines behind them.
   const wireMaterials = new Map();
   const maskedClay = new Map();
+  if (detail.daylight || detail.reflections || detail.burnerStudio || detail.laundryStudio) clay.side = wireSurface.side = original.side;
   if (detail.reflections) {
-    clay.side = wireSurface.side = original.side;
     const gray = clay.clone();
     gray.color.set("#95999a");
     gray.side = original.side;
@@ -432,7 +501,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   const loadWire = async () => {
     if (wireLines || !detail.edges) return;
     const url = new URL(`./assets/modeling/${detail.edges}`, import.meta.url);
-    const lines = (await loader.loadAsync(url.href)).scene;
+    const lines = (await loadScene(loader, url)).scene;
     lines.traverse(setLineStyle);
     lines.visible = false;
     scene.add(lines);
@@ -451,6 +520,35 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
     for (const button of modeButtons) button.setAttribute("aria-pressed", String(button.dataset.sceneMode === mode));
   };
 
+  const laundryLights = [];
+  if (detail.laundryStudio) model.traverse((obj) => {
+    if (!obj.isLight) return;
+    laundryLights.push(obj);
+    // The seven broad strips are represented by points with a cone. Spread
+    // the light across the back wall without blowing out the nearby counters.
+    if (obj.isSpotLight && /^fluorescent[1-7]$/.test(obj.name)) {
+      obj.intensity *= /^fluorescent[1-4]$/.test(obj.name) ? 0.52 : 0.83;
+      obj.penumbra = 0.22;
+    }
+    // Static, soft local shadows below the four brighter ceiling fixtures.
+    // The remaining fixtures provide the lower-powered illumination in the
+    // authored Maya lighting setup.
+    if (obj.isSpotLight && /^fluorescent[1-4]$/.test(obj.name)) {
+      obj.castShadow = true;
+      // A 176° shadow projection gives a flat washer front only a handful
+      // of depth samples. Keep the broad light but fit its shadow camera to
+      // the equipment. Offset receivers along their normal in room units.
+      obj.shadow.focus = 0.81;
+      obj.shadow.mapSize.set(512, 512);
+      obj.shadow.camera.near = 0.012;
+      obj.shadow.camera.far = obj.distance;
+      obj.shadow.bias = -0.00023;
+      obj.shadow.normalBias = 0.003;
+      obj.shadow.radius = 1.1;
+    }
+  });
+  const defaultExposure = renderer.toneMappingExposure;
+  const textureEnvironment = scene.environmentIntensity;
   const setMode = async (mode, showStatus = true) => {
     const request = ++selection;
     modeError.hidden = true;
@@ -459,6 +557,41 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
       if (mode === "wire") await (wirePromise ??= loadWire());
       const textures = mode === "texture" ? await (texturePromise ??= loadTexture()) : null;
       if (request !== selection) return;
+      if (detail.textureExposure) renderer.toneMappingExposure = mode === "texture" ? detail.textureExposure : defaultExposure;
+      if (detail.clayEnvironment) {
+        scene.environmentIntensity = mode === "clay" ? detail.clayEnvironment : textureEnvironment;
+      }
+      if (detail.burnerStudio) {
+        const lit = mode === "texture";
+        key.color.set(lit ? "#fff2df" : "#fff1df");
+        key.intensity = lit ? detail.shadows.intensity : 2.0;
+        fill.color.set(lit ? "#fff2de" : "#dfebff");
+        fill.intensity = lit ? 0.20 : 0.48;
+        bounce.intensity = lit ? 0.10 : 0.22;
+        scene.environmentIntensity = lit ? 0.74 : 0.35;
+      }
+      if (detail.laundryStudio) {
+        const lit = mode === "texture";
+        for (const light of laundryLights) light.visible = lit;
+        // The original seven overhead V-Ray fixtures are the primary lights.
+        // Keep generic studio light as subtle room bounce, not the main source.
+        key.position.set(...(lit ? [0.92, 0.68, 0.27] : detail.shadows.direction)).normalize().multiplyScalar(10).add(center);
+        key.color.set(lit ? "#fff7e9" : "#fff1df");
+        key.intensity = lit ? detail.shadows.intensity : 2.2;
+        fill.color.set(lit ? "#e0decf" : "#dfebff");
+        fill.intensity = lit ? 0.19 : 0.48;
+        bounce.color.set(lit ? "#fff5e5" : "#f4f4ef");
+        bounce.groundColor.set(lit ? "#c09e75" : "#646c72");
+        bounce.intensity = lit ? 0.48 : 0.22;
+        scene.environmentIntensity = lit ? 0.41 : 0.43;
+      }
+      if (detail.daylight) {
+        const lit = mode === "texture";
+        key.color.set(lit ? detail.daylight.key : "#fff1df");
+        key.intensity = lit ? detail.shadows.intensity : 2.45;
+        fill.color.set(lit ? detail.daylight.fill : "#dfebff");
+        fill.intensity = lit ? detail.daylight.fillIntensity : 0.48;
+      }
       if (detail.reflections) {
         const lit = mode === "texture";
         for (const light of streetLights) light.visible = lit;
@@ -510,7 +643,10 @@ export async function showModelScene(stage, viewer, detail, renderCamera) {
   resize();
   reset();
   const defaultMode = detail.textured ? "texture" : "clay";
-  if (!(await setMode(defaultMode, false))) await setMode("clay", false);
+  if (!(await setMode(defaultMode, false))) {
+    await setMode("clay", false);
+    if (detail.laundryStudio) modeError.hidden = false;
+  }
   canvas.hidden = false;
   for (const button of modeButtons) {
     button.hidden = button.dataset.sceneMode === "texture" && !detail.textured;

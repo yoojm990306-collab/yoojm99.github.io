@@ -1,6 +1,6 @@
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
-import { modelingDetails } from "./modeling-details.js?v=stray-midtown-v2";
+import { modelingDetails } from "./modeling-details.js?v=laundry-floor-v3";
 import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
 
 applyLanguage();
@@ -43,7 +43,7 @@ if (detail) {
     localize(breakdown);
     const loadViewer = async () => {
       try {
-        const { showModelScene } = await import("./model-viewer.js?v=stray-midtown-v2");
+        const { showModelScene } = await import("./model-viewer.js?v=laundry-panels-v4");
         await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id]);
       } catch {
         stage.querySelector("[data-scene-error]").hidden = false;

@@ -1,5 +1,5 @@
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-v1";
-import { projects } from "./projects.js?v=compositing-review-v1";
+import { projects } from "./projects.js?v=shot-notes-1";
 import { setupModelingGallery } from "./modeling-gallery.js?v=modeling-collection-v2";
 
 import { setupArchive } from "./archive.js?v=4";
