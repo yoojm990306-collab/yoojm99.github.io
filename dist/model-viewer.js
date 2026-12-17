@@ -3,7 +3,7 @@ import {
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
   Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=film-loader-1";
+import { loadScene } from "./scene-loader.js?v=frame-4";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -36,7 +36,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       const span = detail.extraScene ? 39 : 78;
       const report = fraction => progress.update(start + span * fraction);
       if (!detail.laundryStudio) return loadScene(loader, url, false, report);
-      const { prepareLaundry } = await import("./laundry-materials.js?v=laundry-panels-v4");
+      const { prepareLaundry } = await import("./laundry-materials.js?v=wire-5");
       for (const refresh of [false, true]) {
         try {
           const part = await loadScene(loader, url, refresh, fraction => report(.97 * fraction));
@@ -205,22 +205,36 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   fill.position.y = 3;
   const wireGroup = detail.wireGroup && model.getObjectByName(detail.wireGroup);
   const ink = new LineBasicMaterial({
-    color: wireGroup ? "#18262c" : "#ddd8c9",
-    opacity: wireGroup ? 0.22 : 0.62, transparent: true, depthWrite: false
+    color: 0x000000, toneMapped: false,
+    transparent: true, depthWrite: false
   });
+  let segmentCount = 0;
   const setLineStyle = (object) => {
     if (!object.isLineSegments) return;
+    segmentCount += (object.geometry.index ?? object.geometry.attributes.position).count / 2;
     object.layers.set(1);
     object.material = ink;
     object.renderOrder = 1;
   };
   const edges = model.getObjectByName("Maya_polygon_edges");
+  let wireLines = edges;
   if (edges) {
     edges.visible = false;
     edges.traverse(setLineStyle);
   }
   const bounce = new HemisphereLight("#f4f4ef", "#646c72", 0.22);
   scene.add(model, key, fill, bounce);
+  let studioRim;
+  if (detail.studioFill) {
+    const rim = new DirectionalLight("#d3e6ff", detail.studioFill.rim);
+    rim.position.set(3, 4, -4);
+    studioRim = rim;
+    scene.add(rim);
+    scene.environmentIntensity = detail.studioFill.env;
+    fill.position.set(3, 2, 5);
+    fill.intensity = detail.studioFill.fill;
+    bounce.intensity = .54;
+  }
 
   const canvas = renderer.domElement;
   if (detail.burnerStudio || detail.laundryStudio) {
@@ -229,11 +243,11 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   }
   canvas.hidden = true;
   canvas.tabIndex = 0;
-  canvas.setAttribute("aria-labelledby", "model-viewer-title");
-  canvas.setAttribute("aria-describedby", "model-viewer-help");
+  canvas.setAttribute("aria-labelledby", viewer.querySelector(".model-breakdown-title")?.id || "model-viewer-title");
+  canvas.setAttribute("aria-describedby", stage.getAttribute?.("aria-describedby") || "model-viewer-help");
   stage.append(canvas);
 
-  const camera = new PerspectiveCamera(39, 1, 0.002, 120);
+  const camera = new PerspectiveCamera(39, 1, detail.nearClip ?? 0.002, 120);
   camera.layers.enable(1);
   const sceneBounds = new Box3().setFromObject(model);
   const bounds = new Box3();
@@ -295,9 +309,16 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     controls.maxPolarAngle = initialPolarAngle + 0.032;
   }
 
-  // Initial sizing and OrbitControls both trigger changes before the first
-  // material is ready. Draw the dense scene once, with the intended camera.
-  // Coalesce multiple orbit updates in one frame on the more detailed scenes.
+  const orbit = detail.orbit;
+  if (orbit) {
+    controls.rotateSpeed = orbit.speed;
+    controls.zoomSpeed = orbit.zoom;
+    controls.maxPolarAngle = orbit.maxPolar;
+  }
+
+  // Draw the same triangles and pixel grid in motion and at rest. Changing
+  // either on pointer-down also changes texture mip levels and specular normals.
+  // Coalesce orbit updates into one draw per frame on dense scenes.
   let queued = false;
   const paint = () => {
     if (canvas.hidden || queued) return;
@@ -336,6 +357,18 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     paint();
   };
 
+  // Approximate subpixel line coverage at the overview distance. A dense
+  // mesh should not turn into a black silhouette when it fills few pixels.
+  // Zooming in brings the original black edges back to full coverage.
+  let homeDistance = renderDistance;
+  scene.onBeforeRender = () => {
+    if (!wireLines?.visible) return;
+    const zoom = homeDistance / camera.position.distanceTo(controls.target);
+    const pixels = Math.min(canvas.width, canvas.height * 1.7);
+    const density = Math.min(1, Math.sqrt(310000 / Math.max(1, segmentCount)));
+    ink.opacity = Math.min(1, Math.max(0.24, 0.68 * density * Math.pow(pixels / 1440, 0.65) * zoom));
+  };
+
   const reset = () => {
     if (renderCamera) {
       camera.position.copy(renderPosition);
@@ -359,6 +392,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
         }
       }
     }
+    homeDistance = distance;
     camera.position.copy(center).addScaledVector(startDirection, distance);
     controls.target.copy(center);
     controls.update();
@@ -374,6 +408,13 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       object.receiveShadow = true;
     }
   });
+  if (detail.finishMaterial) {
+    const filtering = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    for (const material of new Set(meshes.values())) {
+      if (material.map) material.map.anisotropy = filtering;
+      detail.finishMaterial(material);
+    }
+  }
   if (detail.burnerStudio || detail.laundryStudio) {
     const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     for (const mat of new Set(meshes.values())) {
@@ -422,66 +463,99 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     if (room) room.material.visible = false;
   }
   const clay = new original.constructor({ color: "#c6c0b3", roughness: 0.84 });
-  const wireSurface = clay.clone();
-  wireSurface.color.set(wireGroup ? "#e5e5e5" : "#343837");
-  wireSurface.polygonOffset = true;
-  wireSurface.polygonOffsetFactor = 2;
-  wireSurface.polygonOffsetUnits = 2;
-
-  // In a selective wire render, only the authored Maya group has an edge pass.
-  // The source meshes still write depth so they occlude lines behind them.
-  const wireMaterials = new Map();
-  const maskedClay = new Map();
-  if (detail.daylight || detail.reflections || detail.burnerStudio || detail.laundryStudio) clay.side = wireSurface.side = original.side;
-  if (detail.reflections) {
-    const gray = clay.clone();
-    gray.color.set("#95999a");
-    gray.side = original.side;
-    for (const [mesh] of meshes) {
-      if (/^(crate_|tablesShape|chairsShape|wood_boxShape|potShape|trashShape|bottleShape|table_lampShape|table_bottlesShape|column_lampsShape)/.test(mesh.name)) {
-        wireMaterials.set(mesh, gray);
-      }
-    }
+  if (detail.bakedOcclusion) {
+    clay.vertexColors = true;
+    clay.side = original.side;
+    clay.color.set("#a3a6aa");
   }
-  if (wireGroup) {
-    wireSurface.emissive.set("#989a9d");
-    const gray = clay.clone();
-    gray.color.set("#999b9a");
-    gray.emissive.set("#383635");
-    gray.side = original.side;
-    const foliage = gray.clone();
-    foliage.vertexColors = true;
-    // Retain baked leaf occlusion without the green transmission tint.
-    foliage.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader.replace(
-        "#include <color_vertex>",
-        `#include <color_vertex>
-        vColor.rgb = vec3(dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));`
-      );
-    };
-    // Use the same leaf silhouettes in every mode, including the shadow pass.
-    const cutout = (base, material) => {
-      const surface = base.clone();
-      surface.side = material.side;
-      surface.map = material.map;
-      surface.alphaTest = material.alphaTest;
-      surface.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <map_fragment>", "diffuseColor.a *= texture2D(map, vMapUv).a;"
-        );
-      };
-      return surface;
-    };
-    for (const [mesh, material] of meshes) {
-      if (material.alphaTest && material.map && !mesh.geometry.hasAttribute("color")) {
-        maskedClay.set(material, cutout(clay, material));
-        wireMaterials.set(mesh, cutout(gray, material));
-      } else {
-        wireMaterials.set(mesh, mesh.geometry.hasAttribute("color") ? foliage : gray);
-      }
+  if (detail.daylight || detail.reflections || detail.burnerStudio || detail.laundryStudio) clay.side = original.side;
+  const maskedClay = new Map();
+  const keepCutout = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#ifdef USE_MAP
+        diffuseColor.a *= texture2D(map, vMapUv).a;
+      #endif`
+    );
+  };
+
+  // A neutral, camera-relative studio pass keeps white faces and gray props
+  // consistent across the different HDRIs, exposures and colored practicals.
+  const wireShader = (shader) => {
+    keepCutout(shader);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <shadowmap_pars_fragment>", `
+        #include <shadowmap_pars_fragment>
+        #include <shadowmask_pars_fragment>`)
+      .replace("#include <color_fragment>", `
+        #if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
+          float occlusion = dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb *= mix(0.50, 1.0, clamp(occlusion, 0.0, 1.0));
+        #endif`)
+      .replace("#include <opaque_fragment>", `
+        float keyLight = max(dot(normal, normalize(vec3(-0.38, 0.72, 0.60))), 0.0);
+        float shade = 0.56 + 0.14 * normal.y + 0.37 * keyLight + 0.15 * max(normal.z, 0.0);
+        #ifdef WIRE_SOURCE
+          // Props have no ink to define their silhouettes. Give them a
+          // slightly wider tonal range than the white modeling surfaces.
+          shade = 0.34 + 0.14 * normal.y + 0.52 * keyLight + 0.17 * max(normal.z, 0.0);
+          shade *= mix(0.52, 1.0, getShadowMask());
+        #else
+          shade *= mix(0.71, 1.0, getShadowMask());
+        #endif
+        outgoingLight = diffuseColor.rgb * min(1.0, shade);
+        #include <opaque_fragment>`);
+  };
+  // Only the authored Maya geometry has an exported polygon edge pass.
+  // Imported props still write depth, including the cutouts between leaves.
+  const authored = new Set();
+  wireGroup?.traverse(object => { if (object.isMesh) authored.add(object); });
+  const wireMaterials = new Map();
+  const surfaces = new Map();
+  for (const [mesh, material] of meshes) {
+    const source = Boolean((wireGroup && !authored.has(mesh)) || detail.wireSources?.test(mesh.name));
+    const ao = mesh.geometry.hasAttribute("color");
+    const cutout = material.alphaTest > 0 && material.map;
+    if (wireGroup && cutout && !ao && !maskedClay.has(material)) {
+      const masked = clay.clone();
+      masked.side = material.side;
+      masked.map = material.map;
+      masked.alphaTest = material.alphaTest;
+      masked.onBeforeCompile = keepCutout;
+      maskedClay.set(material, masked);
     }
-    wireGroup.traverse((object) => {
-      if (object.isMesh) wireMaterials.set(object, wireSurface);
+    const key = [source, ao, material.side, cutout ? material.uuid : ""].join("/");
+    if (!surfaces.has(key)) {
+      const surface = new original.constructor({
+        color: source ? 0x999999 : 0xffffff,
+        roughness: 1, toneMapped: false, vertexColors: ao, side: material.side,
+        polygonOffset: !source, polygonOffsetFactor: 2, polygonOffsetUnits: 2,
+        map: cutout ? material.map : null, alphaTest: cutout ? material.alphaTest : 0
+      });
+      if (source) surface.defines.WIRE_SOURCE = 1;
+      surface.onBeforeCompile = wireShader;
+      surfaces.set(key, surface);
+    }
+    wireMaterials.set(mesh, surfaces.get(key));
+  }
+
+  if (detail.visor) {
+    // The standalone Maya file includes the glasses. Start in the shot's
+    // configuration, then switch both their mesh and their authored edges.
+    const visor = viewer.querySelector("[data-visor]");
+    const parts = [];
+    model.traverse(object => {
+      if (object.userData.accessory) {
+        parts.push(object);
+        object.visible = false;
+      }
+    });
+    visor.addEventListener("click", () => {
+      const visible = visor.getAttribute("aria-pressed") !== "true";
+      for (const part of parts) part.visible = visible;
+      visor.setAttribute("aria-pressed", String(visible));
+      renderer.shadowMap.needsUpdate = true;
+      paint();
     });
   }
 
@@ -489,7 +563,6 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   const textureNote = viewer.querySelector("[data-texture-note]");
   const modeError = viewer.querySelector("[data-mode-error]");
   const resetButton = viewer.querySelector("[data-reset-view]");
-  let wireLines = edges;
   let wirePromise;
   let texturePromise;
   let selection = 0;
@@ -502,7 +575,6 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     lines.visible = false;
     scene.add(lines);
     wireLines = lines;
-    return wireSurface;
   };
 
   const loadTexture = async (initial) => {
@@ -564,6 +636,12 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       if (mode === "wire") await (wirePromise ??= loadWire());
       const textures = mode === "texture" ? await (texturePromise ??= loadTexture(!showStatus)) : null;
       if (request !== selection) return;
+      if (detail.studioFill?.colors) {
+        const colors = mode === "texture" ? detail.studioFill.colors : ["#fff1df", "#dfebff", "#d3e6ff"];
+        key.color.set(colors[0]);
+        fill.color.set(colors[1]);
+        studioRim.color.set(colors[2]);
+      }
       if (detail.textureExposure) renderer.toneMappingExposure = mode === "texture" ? detail.textureExposure : defaultExposure;
       if (detail.clayEnvironment) {
         scene.environmentIntensity = mode === "clay" ? detail.clayEnvironment : textureEnvironment;
@@ -614,8 +692,9 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
         table.position.copy(tableCenter).multiplyScalar(1 - scale);
       }
       for (const [mesh, original] of meshes) {
+        if (mesh.userData.textureOnly) mesh.visible = mode === "texture";
         mesh.material = mode === "wire"
-          ? wireMaterials.get(mesh) ?? wireSurface
+          ? wireMaterials.get(mesh)
           : textures?.get(original) ?? maskedClay.get(original) ?? clay;
       }
       if (wireLines) wireLines.visible = mode === "wire";
@@ -663,4 +742,5 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     button.disabled = false;
   }
   resetButton.disabled = false;
+  if (detail.visor) viewer.querySelector("[data-visor]").disabled = false;
 }

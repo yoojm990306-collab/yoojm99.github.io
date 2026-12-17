@@ -1,8 +1,8 @@
-import { compositingNotes, notesLabels } from "./compositing-notes.js?v=shot-notes-1";
+import { compositingNotes, notesLabels } from "./compositing-notes.js?v=hangar-1";
 import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-v1";
 import { projects } from "./projects.js?v=shot-notes-1";
 import { createComparison } from "./comparison.js?v=contact-layout-v1";
-import { compositingBreakdowns } from "./compositing-breakdowns.js?v=shot-notes-1";
+import { compositingBreakdowns } from "./compositing-breakdowns.js?v=hangar-1";
 
 applyLanguage();
 
@@ -23,6 +23,12 @@ const comparisonContainer = document.querySelector("#process-comparison");
 const breakdownSection = document.querySelector("#compositing-breakdown");
 const breakdownStages = document.querySelector("#compositing-breakdown-stages");
 const stageTemplate = document.querySelector("#compositing-stage-template");
+let updateHangar;
+if (projectId === "hangar") {
+  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=wipe-6");
+  updateHangar = createHangarBreakdown(breakdownStages);
+  document.querySelector(".shot-notes").remove();
+}
 const steps = document.querySelector("#process-steps");
 const stepsTitle = document.querySelector("#process-stages-title");
 const caseSections = document.querySelectorAll("[data-tool-case]");
@@ -115,7 +121,9 @@ function setNeighbor(direction, offset, label, lang) {
 
 function renderNotes(lang) {
   const labels = notesLabels[lang] ?? notesLabels.ko;
-  document.querySelector("#shot-notes-title").textContent = labels[0];
+  const heading = document.querySelector("#shot-notes-title");
+  if (!heading) return;
+  heading.textContent = labels[0];
   const entries = compositingNotes[projectId].map((entry, index) => {
     const [title, ...paragraphs] = entry[lang] ?? entry.ko;
     const article = noteTemplate.content.cloneNode(true);
@@ -128,7 +136,10 @@ function renderNotes(lang) {
     return article;
   });
   document.querySelector("#shot-notes-list").replaceChildren(...entries);
-  neighbors.setAttribute("aria-label", labels[4]);
+}
+
+function renderNeighbors(lang) {
+  neighbors.setAttribute("aria-label", (notesLabels[lang] ?? notesLabels.ko)[4]);
   setNeighbor("prev", -1, translate("modelPrevious", "이전 작품"), lang);
   setNeighbor("next", 1, translate("modelNext", "다음 작품"), lang);
 }
@@ -137,6 +148,7 @@ function updateLanguage() {
   const copy = translate(projectId, project);
   const lang = document.documentElement.lang;
   renderNotes(lang);
+  renderNeighbors(lang);
   summary.textContent = copy.summary;
   videoCaption.textContent = isTool ? translate("toolDemo", "실행 영상") : translate("processVideo", "작품 영상");
   stepsTitle.textContent = isTool ? translate("toolSteps", "사용 방법") : translate("processTitle", "제작과정");
@@ -154,7 +166,8 @@ function updateLanguage() {
     }));
     updateToolCase(copy, lang);
   } else {
-    renderBreakdown(lang);
+    if (updateHangar) updateHangar(lang);
+    else renderBreakdown(lang);
     comparison?.refreshLanguage();
   }
   for (const link of backLinks) link.href = `./index.html?project=${encodeURIComponent(projectId)}&lang=${lang}#selected-work`;

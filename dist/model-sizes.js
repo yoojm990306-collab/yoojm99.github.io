@@ -4,9 +4,9 @@ export const modelSizes = {
   "old-stationery-edges.glb.gz": 3108221,
   "toy-scene.glb.gz": 5183229,
   "stray-midtown.glb.gz": 12950429,
-  "keyring-pbr.glb.gz": 5499596,
-  "classroom-pbr.glb.gz": 13776335,
-  "burner-pbr.glb.gz": 6490885,
+  "keyring-pbr.glb.gz": 4920311,
+  "classroom-pbr.glb.gz": 9248569,
+  "burner-pbr.glb.gz": 5459456,
   "laundry-pbr.glb.gz": 13137632,
   "laundry-cosmos.glb.gz": 12696738,
   "halloween-scene.glb.gz": 4733272,
@@ -20,5 +20,7 @@ export const modelSizes = {
   "stand-light-scene.glb.gz": 2697910,
   "subway-station-scene.glb.gz": 3834721,
   "vacuum-scene.glb.gz": 6108508,
-  "espresso-machine-scene.glb.gz": 1664014
+  "espresso-machine-scene.glb.gz": 1664014,
+  "gurren-lagann.glb.gz": 10890602,
+  "hangar.glb.gz": 3181865
 };

@@ -2,7 +2,10 @@
 export const modelingDetails = {
   "game-controller": { frame: [1409, 2048], wire: "old-stationery-store-wire.webp", scene: "old-stationery-store.glb.gz?v=source-uv-v1", edges: "old-stationery-edges.glb.gz", stationeryTextures: true, textured: true },
   "toy": { frame: [1800, 1013], wire: "toy-wire.webp", scene: "toy-scene.glb.gz", textured: true, direction: [0.73786, 0.06, 0.6428], framingExcludes: ["BG_skyShape", "GroundShape"] },
-  "tricycle": { frame: [1800, 1013], wire: "tricycle-wire.webp", scene: "stray-midtown.glb.gz", textured: true, reflections: { group: "Maya_neon_reflections", position: [-0.003, -0.126, 0.692] }, shadows: { size: 1536, radius: 0.89, normalBias: 0.00135, bias: -0.000045, direction: [1, 0.93, -0.25] }, direction: [0.17206, 0.06, 0.97177], framingExcludes: ["AsphaltShape", "Asphalt_waterShape"] },
+  "tricycle": {
+    // Stray has no dedicated source group. Match the props omitted from its Maya wire pass.
+    wireSources: /^(?:crate_[0-7]|(?:bottle|tables|chairs|wood_box|pot|trash|table_lamp|table_bottles|column_lamps)Shape)$/,
+    frame: [1800, 1013], wire: "tricycle-wire.webp", scene: "stray-midtown.glb.gz", textured: true, reflections: { group: "Maya_neon_reflections", position: [-0.003, -0.126, 0.692] }, shadows: { size: 1536, radius: 0.89, normalBias: 0.00135, bias: -0.000045, direction: [1, 0.93, -0.25] }, direction: [0.17206, 0.06, 0.97177], framingExcludes: ["AsphaltShape", "Asphalt_waterShape"] },
   "key-ring": { frame: [1800, 1800], wire: "key-ring-wire.webp", scene: "keyring-pbr.glb.gz", textured: true, textureExposure: 0.73, clayEnvironment: 0.13, mobileTextureLimit: 1024, batchOrbit: true, shadows: { size: 1536, direction: [-0.78, 0.88, 0.72], intensity: 2.28, radius: 1.28, bias: -0.000035, normalBias: 0.002 }, direction: [0.05255, 0.13104, 0.98998] },
   "classroom": {
     frame: [1800, 888], wire: "classroom-wire.webp", scene: "classroom-pbr.glb.gz", textured: true,

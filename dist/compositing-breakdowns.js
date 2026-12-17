@@ -1,30 +1,5 @@
 export const compositingBreakdowns = {
-  hangar: [
-    {
-      stills: ["hangar-projection"],
-      ko: ["3D 프로젝션과 카메라", "격납고, 그렌라간, 전경 관찰실의 렌더를 각각 FBX 지오메트리에 프로젝션했습니다. 세 요소를 한 씬에서 렌더해 카메라가 움직일 때 전경과 배경 사이의 깊이가 느껴지도록 했습니다.", "카메라 움직임을 적용한 격납고와 로봇"],
-      ja: ["3Dプロジェクションとカメラ", "格納庫、グレンラガン、手前の観察室のレンダーを、それぞれFBXジオメトリに投影しました。ひとつのシーンでレンダリングし、カメラの動きに合わせて前景と背景の奥行きが出るようにしました。", "カメラの動きを適用した格納庫とロボット"],
-      en: ["3D projection and camera", "I projected the hangar, Gurren Lagann, and the foreground observation room onto their respective FBX geometry. Rendering them in one scene created depth between the foreground and background as the camera moved.", "Hangar and robot after applying the camera move"],
-    },
-    {
-      stills: ["hangar-passes"],
-      ko: ["렌더 패스 조정", "Diffuse, Specular, Reflection 패스를 분리해 요소별 밝기와 색을 조절한 뒤 다시 합쳤습니다. 전경 관찰실의 보정 범위는 Cryptomatte로 제한했습니다.", "렌더 패스를 분리해 조정하는 브레이크다운"],
-      ja: ["レンダーパスの調整", "Diffuse、Specular、Reflectionを分離し、要素ごとに明るさと色を調整してから再合成しました。手前の観察室はCryptomatteで調整範囲を限定しました。", "レンダーパスを分離して調整する工程"],
-      en: ["Render pass adjustments", "I separated the diffuse, specular, and reflection passes, adjusted brightness and color for each element, and recombined them. Cryptomatte isolated the adjustments to the foreground observation room.", "Breakdown showing the separated render passes"],
-    },
-    {
-      stills: ["hangar-researchers", "hangar-reflections"],
-      ko: ["연구원과 관찰창 반사", "Higgsfield에서 연구원 소스를 수정·영상화하고 업스케일했습니다. Nuke에서는 Keylight로 인물 매트를 만들고, 인물과 반사 레이어의 위치·색·선명도를 맞춰 유리 질감과 합성했습니다.", "연구원을 키잉한 컷과 관찰창 반사를 더한 컷"],
-      ja: ["研究員と観察窓の反射", "Higgsfieldで研究員の素材を調整し、動画化とアップスケールを行いました。NukeでKeylightを使って人物のマットを作り、人物と反射の位置、色、鮮明さを調整してガラスの質感に合わせました。", "研究員のキーイングと観察窓の反射を加えたカット"],
-      en: ["Researchers and window reflections", "I modified, animated, and upscaled the researcher footage in Higgsfield. In Nuke, I pulled the mattes with Keylight and matched the position, color, and sharpness of the actors and their reflections to the window.", "Keyed researchers and the shot with window reflections"],
-    },
-    {
-      stills: ["hangar-finish"],
-      ko: ["안개와 렌즈 마무리", "안개 카드를 씬에 배치하고 깊이 기반 디포커스와 그레인을 더해 전경, 관찰창, 격납고를 한 쇼트로 정리했습니다.", "안개, 디포커스, 그레인을 더한 최종 합성"],
-      ja: ["フォグとレンズの仕上げ", "フォグ用のカードを配置し、深度に応じたデフォーカスとグレインを加えて、前景、観察窓、格納庫をひとつのショットにまとめました。", "フォグ、デフォーカス、グレインを加えた最終合成"],
-      en: ["Fog and lens finish", "I placed fog cards in the scene, then added depth-based defocus and grain to bring the foreground, observation window, and hangar together.", "Final composite with fog, defocus, and grain"],
-    },
-  ],
+  // The hangar has its own interactive sequence in hangar-breakdown.js.
   laundromat: [
     {
       stills: ["laundry-keying"],

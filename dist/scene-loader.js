@@ -1,4 +1,4 @@
-import { modelSizes } from "./model-sizes.js?v=film-loader-1";
+import { modelSizes } from "./model-sizes.js?v=frame-4";
 
 // Report real download progress, leaving the last part for decoding and parsing.
 // Some hosts send the gzip bytes as-is, others decompress before we see them.
@@ -49,7 +49,7 @@ export function createSceneProgress(stage) {
   const overlay = stage.querySelector("[data-loading-scene]");
   const ring = overlay.querySelector(".scene-leader");
   const value = ring.querySelector("[data-load-number]");
-  const initial = overlay.querySelector("#scene-load-label");
+  const initial = overlay.querySelector("[data-initial-status]") ?? overlay.querySelector("#scene-load-label");
   const switching = overlay.querySelector("[data-mode-status]");
   let current;
   let last;

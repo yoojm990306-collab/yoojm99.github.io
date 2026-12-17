@@ -1,6 +1,6 @@
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
-import { modelingDetails } from "./modeling-details.js?v=laundry-floor-v3";
+import { modelingDetails } from "./modeling-details.js?v=wire-5";
 import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
 import { createSceneProgress } from "./scene-loader.js?v=film-loader-1";
 
@@ -46,7 +46,7 @@ if (detail) {
     const loadViewer = async () => {
       progress.start();
       try {
-        const { showModelScene } = await import("./model-viewer.js?v=film-loader-1");
+        const { showModelScene } = await import("./model-viewer.js?v=wire-5");
         progress.update(3);
         await showModelScene(stage, stage.parentElement, detail, modelCameras[work.id], progress);
         progress.update(100);

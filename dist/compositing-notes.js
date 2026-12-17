@@ -13,38 +13,38 @@ export const compositingNotes = {
         "카메라 이동 중 드러난 배경 끝",
         "격납고를 매 프레임 렌더하기에는 시간이 오래 걸렸습니다. 한 장의 렌더를 FBX에 투영하자 카메라가 움직일 때 관찰창 너머로 배경 이미지의 끝이 보였습니다.",
         "격납고와 로봇, 관찰실을 나눠 투영한 뒤 카메라가 이동하는 동안 어느 지점에서 배경이 부족해지는지 확인했습니다.",
-        "투영한 장면을 먼저 렌더하고 Nuke의 Transform으로 화면을 조금 확대했습니다. 배경 끝은 프레임 밖으로 보내고 마지막까지 두 연구원이 보이도록 구도를 맞췄습니다."
+        "투영한 장면을 먼저 렌더하고 Nuke의 Transform으로 화면을 조금 확대했습니다. 배경 끝은 프레임 밖으로 보내고 마지막까지 전경의 연구원들이 보이도록 구도를 맞췄습니다."
       ],
       ja: [
         "カメラ移動で見えてしまう背景の端",
         "格納庫を全フレームレンダリングすると時間がかかるため、静止画をFBXに投影しました。すると、カメラの移動に伴い、観察窓の奥に背景画像の端が見えてしまいました。",
         "格納庫、ロボット、手前の観察室を分けて投影し、カメラの動きに沿って背景が足りなくなる箇所を確認しました。",
-        "投影したシーンをプリレンダーし、NukeのTransformで画面を少し拡大しました。背景の端を画角の外に出し、最後まで研究員が二人とも画面に収まるよう調整しました。"
+        "投影したシーンをプリレンダーし、NukeのTransformで画面を少し拡大しました。背景の端を画角の外に出し、最後まで手前の研究員たちが画面に収まるよう調整しました。"
       ],
       en: [
         "Keeping the projection in frame",
         "Rendering the hangar on every frame was costly. When I projected a still onto the FBX geometry, the camera move revealed the edge of the image through the observation window.",
         "I projected the hangar, robot and observation room separately, then scrubbed through the move to find where coverage ran out.",
-        "I pre-rendered the projection and scaled it up slightly with Transform in Nuke. I kept the edge outside the frame while holding both researchers in view through the last frame."
+        "I pre-rendered the projection and scaled it up slightly with Transform in Nuke. I kept the edge outside the frame while holding the researchers in view through the last frame."
       ]
     },
     {
       ko: [
         "유리 너머의 로봇과 연구원 반사",
         "관찰창에 연구실이 선명하게 비칠수록 유리 너머 로봇의 디테일이 묻혔습니다.",
-        "유리가 있는 렌더와 없는 렌더를 비교하고, 유리가 있는 렌더의 Cryptomatte로 관찰창 영역을 분리했습니다.",
+        "유리가 있는 렌더와 없는 렌더를 비교하고, 유리가 없는 렌더에서 Cryptomatte로 창틀과 전면 벽을 분리해 보정 범위를 정했습니다.",
         "연구실과 연구원의 반사를 별도 레이어로 나눠 농도를 조절했습니다. 창 왼쪽 위로 번지는 빛을 가리고 유리 가장자리를 다듬어 로봇의 윤곽을 살렸습니다."
       ],
       ja: [
         "窓の映り込みとロボットの見え方",
         "観察窓に室内の様子を強く映すと、ガラス越しに見えるロボットの細部が埋もれてしまいました。",
-        "ガラスの有無でレンダーを比較し、ガラスを含むレンダーのCryptomatteから窓の部分を切り出しました。",
+        "ガラスの有無でレンダーを比較し、ガラスなしのレンダーからCryptomatteで窓枠と手前の壁を切り出し、補正する範囲を決めました。",
         "室内と研究員の映り込みを別々のレイヤーで調整しました。窓の左上に漏れる光をマスクで抑え、ガラスの縁を整えてロボットの輪郭を残しました。"
       ],
       en: [
         "Balancing reflections on the glass",
         "The more clearly the room reflected in the glass, the harder it was to see detail on the robot behind it.",
-        "I compared renders with and without glass, then isolated the observation window with Cryptomatte from the glass render.",
+        "I compared renders with and without glass, then used Cryptomatte on the render without glass to isolate the frame and foreground wall for grading.",
         "I adjusted the room and the researchers’ reflections on separate layers. I masked the light spilling into the upper-left corner and refined the window edge to keep the robot’s silhouette clear."
       ]
     }
