@@ -7,8 +7,10 @@
   <meta name="description" content="유자민의 3D 모델링 작품">
   <title>3D Modeling — Ja Min Yu</title>
   <link rel="stylesheet" href="./styles.css?v=film-loader-1">
-  <link rel="stylesheet" href="./detail-header.css?v=1">
-  <script type="module" src="./model.js?v=107"></script>
+  <link rel="stylesheet" href="./detail-header.css?v=136">
+  <link rel="modulepreload" href="./modeling-data.js?v=modeling-collection-v2">
+  <script type="module" src="./model-entry.js?v=109"></script>
+  <script type="module" src="./model.js?v=138"></script>
 </head>
 <body class="model-detail-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -29,14 +31,14 @@
     <div class="shell model-detail-heading">
       <div class="model-detail-intro">
         <p class="eyebrow" lang="en">3D MODELING</p>
-        <h1 id="model-detail-title" lang="en">Old Stationery Store</h1>
-        <p class="modeling-description" id="model-detail-intro">80년대 한국의 문구점의 모습.</p>
+        <h1 id="model-detail-title" lang="en"></h1>
+        <p class="modeling-description" id="model-detail-intro"></p>
       </div>
       <dl class="modeling-hours" id="model-detail-hours" lang="en"></dl>
     </div>
     <figure class="model-detail-figure">
-      <img id="model-detail-image" src="./assets/modeling/game-controller-full.webp" alt="Old Stationery Store" fetchpriority="high">
-      <figcaption class="modeling-count" id="model-detail-count">01 / 20</figcaption>
+      <img id="model-detail-image" alt="" fetchpriority="high">
+      <figcaption class="modeling-count" id="model-detail-count"></figcaption>
     </figure>
     <div id="model-breakdown" class="shell"></div>
     <template id="model-breakdown-template">
@@ -89,19 +91,19 @@
     </template>
     <nav aria-label="다른 모델링 작품" data-i18n="modelOtherWorks" data-i18n-attribute="aria-label">
       <a id="model-detail-prev" class="modeling-arrow modeling-arrow-prev model-detail-arrow"
-        href="./model.html?work=tape-measure&amp;lang=ko" aria-label="이전 작품 · Tape Measure">
+        aria-label="이전 작품">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
         <span class="model-neighbor-preview" aria-hidden="true">
-          <img src="./assets/modeling/tape-measure-thumb.webp" alt="" decoding="async">
-          <span lang="en">Tape Measure</span>
+          <img alt="" decoding="async">
+          <span lang="en"></span>
         </span>
       </a>
       <a id="model-detail-next" class="modeling-arrow modeling-arrow-next model-detail-arrow"
-        href="./model.html?work=toy&amp;lang=ko" aria-label="다음 작품 · Kokdu">
+        aria-label="다음 작품">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
         <span class="model-neighbor-preview" aria-hidden="true">
-          <img src="./assets/modeling/toy-thumb.webp" alt="" decoding="async">
-          <span lang="en">Kokdu</span>
+          <img alt="" decoding="async">
+          <span lang="en"></span>
         </span>
       </a>
     </nav>

@@ -298,6 +298,19 @@ function render() {
     section.setAttribute("aria-labelledby", "title-" + work.id);
     section.append(heading(work, index));
     appendPages(section, work);
+    if (work.id === "narki") {
+      const title = element("h2", t("전시 기록 영상", "展示記録映像", "Exhibition Documentation"), "reader-chapter");
+      title.id = "exhibition";
+      title.style.scrollMarginTop = "6rem";
+      const video = element("video", "", "reader-video");
+      video.controls = video.playsInline = true;
+      video.preload = "none";
+      video.poster = path + "narki-poster.webp";
+      video.src = path + "narki.mp4";
+      video.setAttribute("aria-labelledby", title.id);
+      section.append(title, video);
+      clipObserver.observe(video);
+    }
     fragment.append(section);
   });
   root.replaceChildren(fragment);
@@ -352,7 +365,7 @@ document.getElementById("site-language").addEventListener("change", () => {
     return;
   }
   const middle = (edge + innerHeight) / 2;
-  const pages = Array.from(root.querySelectorAll("figure"));
+  const pages = Array.from(root.querySelectorAll("figure, #exhibition"));
   const page = pages.find(node => node.getBoundingClientRect().bottom > middle) || pages.at(-1);
   anchor = { id: page.id, top: page.getBoundingClientRect().top };
 });

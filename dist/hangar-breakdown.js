@@ -1,7 +1,9 @@
-import { hangarModels } from "./hangar-models.js?v=studio-98";
-import { hangarCopy } from "./hangar-copy.js?v=layers-105";
-import { localize, translate } from "./locale.js?v=contact-layout-v1";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
+import { roomStudy } from "./room-study.js?v=126";
+import { textureStudy } from "./texture-study.js?v=123";
+import { hangarModels } from "./hangar-models.js?v=studio-121";
+import { hangarCopy } from "./hangar-copy.js?v=layers-128";
+import { localize, translate } from "./locale.js?v=contact-layout-137";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-123";
 
 const assets = "./assets/hangar/";
 
@@ -49,6 +51,17 @@ function reflectionLayers() {
       <div>
         <p data-hcopy="sources"></p>
         <p class="hg-source-note" data-hcopy="sourcePreview"></p>
+        <div class="hg-layer-controls" role="group" aria-labelledby="hg-layers">
+          ${layers.map(([id]) => `<button type="button" data-layer="${id}" aria-pressed="true" aria-controls="hg-source-preview">
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path class="hg-eye-off" d="M3 3L21 21"/>
+            </svg>
+            <span data-hcopy="${id}Layer"></span>
+            <span class="hg-layer-state" aria-hidden="true"></span>
+          </button>`).join("")}
+        </div>
       </div>
     </figcaption>
     <div class="hg-source-stack">
@@ -60,16 +73,6 @@ function reflectionLayers() {
             ${transform ? 'transform="'+transform+'"' : ""}/>`).join("")}
         </g>
       </svg>
-      <div class="hg-layer-controls" role="group" aria-labelledby="hg-layers">
-        ${layers.map(([id]) => `<button type="button" data-layer="${id}" aria-pressed="true" aria-controls="hg-source-preview">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/>
-            <circle cx="12" cy="12" r="3"/>
-            <path class="hg-eye-off" d="M3 3L21 21"/>
-          </svg>
-          <span data-hcopy="${id}Layer"></span>
-        </button>`).join("")}
-      </div>
     </div>
   </figure>`;
 }
@@ -101,7 +104,7 @@ function useStills(viewer, id, name) {
     for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.sceneMode === mode));
     viewer.querySelector("[data-texture-note]").hidden = mode !== "texture";
     const model = visor?.getAttribute("aria-pressed") === "true" ? "shades" : id;
-    image.src = assets + model + (mode === "texture" ? "" : "-" + mode) + ".webp?v=studio-98";
+    image.src = assets + model + (mode === "texture" ? "" : "-" + mode) + (model === "hangar" && mode !== "texture" ? ".avif?v=123" : ".webp?v=studio-98");
   }
   for (const b of buttons) {
     b.disabled = false;
@@ -117,7 +120,7 @@ function useStills(viewer, id, name) {
   show("texture");
 }
 
-function addViewer(container, id, name) {
+function addViewer(container, id, name, study) {
   const viewer = document.querySelector("#hangar-viewer").content.firstElementChild.cloneNode(true);
   // Scope assistive labels, mode switches, and progress to this viewer.
   for (const el of [viewer, ...viewer.querySelectorAll("[id],[aria-labelledby],[aria-describedby]")]) {
@@ -148,11 +151,12 @@ function addViewer(container, id, name) {
     progress.start();
     try {
       const model = hangarModels[id];
-      await startViewer(stage, viewer, model, model.camera, progress);
+      await startViewer(stage, viewer, {...model, study}, model.camera, progress);
       progress.update(100);
     } catch (error) {
       console.warn("Viewer unavailable", id, error);
       useStills(viewer, id, name);
+      study?.fallback(hangarModels[id].scene);
     } finally {
       progress.hide();
     }
@@ -164,6 +168,20 @@ export function createHangarBreakdown(root) {
   root.classList.add("hg");
   root.innerHTML = `
     <section aria-labelledby="hg-modeling">${chapter("01","3D Modeling","modeling")}
+      <figure class="hg-feature hg-model-pair" id="hg-render">
+        <figcaption>
+          <h4 lang="en">Render / Wireframe</h4>
+        </figcaption>
+        <div class="hg-wipe hg-pair" id="wipe-model" style="--cut:50%">
+          <div class="hg-frames" aria-hidden="true">
+            <img src="${assets}model-render.webp" width="1920" height="1080" loading="lazy" alt="" draggable="false">
+            <div class="hg-reveal"><img src="${assets}model-wire.webp" width="1920" height="1080" loading="lazy" alt="" draggable="false"></div>
+          </div>
+          <span class="hg-divider" aria-hidden="true"><i></i></span>
+          <input type="range" min="0" max="100" step="0.1" value="50" data-wipe="model">
+        </div>
+      </figure>
+      <div id="hg-textures" class="hg-feature" role="region" aria-label="Texture Breakdown"></div>
       <div class="hg-scenes"></div>
     </section>
     <section aria-labelledby="hg-aov">${chapter("02","AOV Compositing","aov")}
@@ -176,7 +194,7 @@ export function createHangarBreakdown(root) {
     </section>
     <section aria-labelledby="hg-glass">${chapter("03","Glass Reflection","glass")}
       <figure class="hg-mask">
-        <svg class="hg-mask-frame" viewBox="0 0 1920 1080" role="img" id="hg-glass-mask">
+        <svg class="hg-mask-frame is-overlay" viewBox="0 0 1920 1080" role="img" id="hg-glass-mask">
           <defs>
             <mask id="hg-pane" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" mask-type="luminance">
               <image width="1920" height="1080" href="${assets}mask.webp" style="filter: invert(1)"/>
@@ -188,15 +206,20 @@ export function createHangarBreakdown(root) {
           <rect class="hg-selection" width="1920" height="1080" mask="url(#hg-pane)" clip-path="url(#hg-aperture)"/>
         </svg>
         <figcaption><h4 lang="en">Cryptomatte</h4><p data-hcopy="mask"></p>
-          <button type="button" class="model-viewer-button" aria-controls="hg-glass-mask" aria-pressed="false"></button>
+          <button type="button" class="model-viewer-button" aria-controls="hg-glass-mask" aria-pressed="true"></button>
         </figcaption>
       </figure>
       ${reflectionLayers()}
       ${comparison("glass")}
     </section>`;
+  const updateTextures = textureStudy(root.querySelector("#hg-textures"));
   const scenes = root.querySelector(".hg-scenes");
   addViewer(scenes, "robot", "Gurren Lagann");
-  addViewer(scenes, "hangar", "Hangar");
+  scenes.append(root.querySelector("#hg-textures"));
+  const room = document.createElement("div");
+  const study = roomStudy(room, "hangar");
+  addViewer(scenes, "hangar", "Hangar", study);
+  scenes.append(room);
   localize(root);
 
   const matte = root.querySelector(".hg-mask-frame");
@@ -262,13 +285,18 @@ export function createHangarBreakdown(root) {
     const slider = figure.querySelector("input");
     // Reveal the stack as one piece so a slower image never flashes a caption.
     const frames = [...figure.querySelectorAll("img")];
+    const pair = slider.dataset.wipe === "model";
     const ready = () => {
       if (!frames.every(img => img.complete)) return;
       if (frames.every(img => img.naturalWidth)) {
         figure.classList.add("is-ready");
       } else {
         // A partial download should never display misregistered footage.
-        const plate = figure.querySelector(".hg-clean-top img");
+        const plate = pair ? frames[0] : figure.querySelector(".hg-clean-top img");
+        if (pair) {
+          if (!plate.naturalWidth) figure.closest("figure").hidden = true;
+          plate.alt = "Gurren Lagann · Render";
+        }
         if (plate.naturalWidth) figure.replaceChildren(plate);
         else figure.hidden = true;
       }
@@ -282,7 +310,12 @@ export function createHangarBreakdown(root) {
       const position = slider.valueAsNumber;
       figure.style.setProperty("--cut", position + "%");
       slider.setAttribute("aria-label", copy[slider.dataset.wipe + "Compare"]);
-      slider.setAttribute("aria-valuetext", copy.before + " " + Math.round(position) + "% · " + copy.after + " " + (100-Math.round(position)) + "%");
+      const left = pair ? copy.renderLabel : copy.before;
+      const right = pair ? copy.wireLabel : copy.after;
+      slider.setAttribute("aria-valuetext", left + " " + Math.round(position) + "% · " + right + " " + (100-Math.round(position)) + "%");
+      if (pair) {
+        figure.classList.toggle("is-single", position === 0 || position === 100);
+      }
     };
     slider.addEventListener("input", update);
     slider.addEventListener("keydown", event => {
@@ -295,6 +328,8 @@ export function createHangarBreakdown(root) {
     return update;
   });
   return lang => {
+    updateTextures(lang);
+    study.language(lang);
     copy = hangarCopy[lang] ?? hangarCopy.ko;
     updatePlayback();
     for (const node of root.querySelectorAll("[data-hcopy]")) node.textContent = copy[node.dataset.hcopy];

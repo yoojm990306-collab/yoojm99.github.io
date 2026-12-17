@@ -1,16 +1,21 @@
-import { shotCopy } from "./shot-copy.js?v=107";
-import { localize } from "./locale.js?v=contact-layout-v1";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
+import { roomStudy } from "./room-study.js?v=126";
+import { shotCopy } from "./shot-copy.js?v=134";
+import { localize } from "./locale.js?v=contact-layout-137";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-123";
 
 const folder = "./assets/compositing-process/";
 const span = key => `<span data-shot="${key}"></span>`;
 const img = file => `<img loading="lazy" decoding="async" draggable="false" alt="" src="${folder}${file}${file.endsWith(".avif") ? "" : ".webp"}">`;
+function finding(label, title, body) {
+  return `<div class="finding"><b lang="en">${label}</b><h4 data-shot="${title}"></h4><p data-shot="${body}"></p></div>`;
+}
 function chapter(n, id, title, media) {
+  const study = ["tracking","shadow","face"].includes(id);
   return `<section aria-labelledby="hg-${id}">
-    <header class="hg-intro">
+    <header class="hg-intro${study ? " case-heading" : ""}">
       <div><p class="eyebrow">0${n} &nbsp; / &nbsp; ${span(id)}</p>
         <h3 lang="en" id="hg-${id}">${title}</h3></div>
-      <div><p data-shot="${id}A"></p><p data-shot="${id}B"></p></div>
+      ${study ? `<div class="solve">${finding("Problem",id+"Problem",id+"A")}${finding("Solution",id+"Solution",id+"B")}</div>` : `<div><p data-shot="${id}A"></p><p data-shot="${id}B"></p></div>`}
     </header>
     ${media}
   </section>`;
@@ -68,8 +73,8 @@ function trackingFlow() {
   return `<div class="shot-strip shot-tracks">${regions(false)}${regions(true)}</div>
     <div class="track-flow" lang="en" aria-hidden="true">
       <div class="track-pins">
-        <div>CornerPin2D <span>Stabilize</span></div>
-        <div>CornerPin2D <span>Stabilize</span></div>
+        <div>Planar Track A</div>
+        <div>Planar Track B</div>
       </div>
       <div class="track-join">
         <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke-width="2">
@@ -158,62 +163,31 @@ function mountShadowSteps(root, t) {
   };
 }
 
-// Patch guides from anti_age_v006_Final: tracked splines projected into
-// the 512 x 560 crop. Only active regions for this still, without feather.
+// Illustrative patch guides aligned to the 6.12 s source crop (414 x 474).
 function patchPair() {
-  // Ship the patch positioning with its markup. Older cached sheets
-  // still define a three-column layout for the retired face strip.
-  return `<style>
-.shots .patch-pair { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 0; align-items: start; }
-.patch-pair img { aspect-ratio: 512/560; }
-.patch-pair figure + figure figcaption { color: var(--accent); }
-.patch-pair .patch-frame { position: relative; }
-.patch-pair .patch-frame svg {
-  position: absolute; inset: 0; pointer-events: none;
-  stroke: #ffda97; stroke-width: 1.05; fill: #f1b568; fill-opacity: .18;
-}
-.patch-pair .patch-frame svg[hidden] { display: none; }
-.patch-toggle {
-  grid-column: 1; grid-row: 1; align-self: end; justify-self: end;
-  padding: 7px 12px; font: inherit; font-size: .83rem; color: var(--ink);
-  background: transparent; border: 1px solid var(--line); cursor: pointer;
-  min-height: 34px; margin-bottom: -5px;
-}
-.patch-toggle:hover, .patch-toggle[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
-.patch-pair figure:first-child { grid-area: 1 / 1; }
-@media (max-width: 700px) {
-  .patch-toggle { grid-column: 1/-1; grid-row: 2; justify-self: center; margin: 16px 0 0; min-height: 40px; }
-  .patch-pair .patch-frame svg { stroke-width: 2.3; }
-  .patch-pair figcaption { margin-top: 8px; }
-  .patch-pair { column-gap: 8px; }
-}
-</style>
-  <div class="shot-strip patch-pair">
+  return `<div class="shot-strip patch-pair">
     <figure>
-      <div class="patch-frame">${img("face-src")}
-        <svg id="patch-guides" viewBox="0 0 512 560" aria-hidden="true" focusable="false">
-          <path d="M213.1 155.5C211.7 155.8 208.3 154.9 209.1 166.2C209.8 177.6 208.9 205.9 209.1 207.1C209.3 208.2 214.4 211 215.4 206C216.4 201 215.3 172.2 215.3 169.9C215.3 167.7 214.5 155.2 213.1 155.5Z"/>
-          <path d="M232.4 155.3C231.7 159.6 236.8 188 240 188.7C243.2 190.2 245.1 185 245.4 183C245.7 181.1 239.9 158.9 239.1 155.9C238.2 152.9 233 151.7 232.4 155.3Z"/>
-          <path d="M223 164.7C219.2 166.9 220.8 175 222.8 182C224.8 188.9 228 202.6 231.1 200.5C235.5 197.9 232.6 190.6 230.3 183.2C228.1 175.7 226.8 162.4 223 164.7Z"/>
-          <path d="M259.1 304.3C258.3 305.5 255 311.6 254 314.8C253.1 318 249.2 327.7 251.9 327.5C254.6 327.4 257.8 325.3 260.1 319.4C264.4 308.2 265.5 305.6 263.9 303.8C262.7 302.4 259.9 303.1 259.1 304.3Z"/>
-          <path d="M248.1 315.8C246.8 315.8 243.2 322.3 243.3 324.2C243.4 326 246 326.7 247.3 324.6C248.7 322.4 250 320.2 250.1 318.3C250.2 316.4 249.4 315.8 248.1 315.8Z"/>
-          <path d="M230.2 311.8C227.2 310.1 227.1 320.8 227.3 323.2C227.4 325.6 229.8 328.4 231.2 325.4C232.6 322.3 233.5 313.6 230.2 311.8Z"/>
-          <path d="M205.1 311.7C204.9 314.5 210.8 328 213 327.5C216.4 326.7 215.5 322.8 214.5 321C214 320.2 211.3 312.3 209.2 310.2C206.7 307.8 205.1 310.2 205.1 311.7Z"/>
-          <path d="M239.1 306.4C236.6 306.9 221.3 309.1 214.7 307.9C208 306.7 202.9 309.7 206.5 312C210.1 314.3 226.6 315.6 235.5 314.2C243.8 312.9 250.6 310 251.9 306.6C253.2 303.2 241.6 305.9 239.1 306.4Z"/>
-          <path d="M172.7 325C168.7 329.1 166.7 336.3 169.7 343.2C172.8 350.1 176.7 335 178.4 332.1C180.2 329.2 176.7 320.9 172.7 325Z"/>
-          <path d="M194 295.4C191.7 295.9 178.4 316.6 177.1 330.3C175.8 343.9 181.4 368.5 187.4 368.5C193.4 368.5 192 356.9 190.3 351.3C185.7 339.9 192.5 326 193.8 320C194.6 316.8 198.6 311.2 199.5 304.2C200.3 298.2 196.8 294.8 194 295.4Z"/>
-          <path d="M208.5 238C205.8 238 194.8 245.8 188.5 249.2C182.2 252.6 161.9 255.8 159.1 258.8C156.3 261.8 160.7 266.2 164.8 266.1C169 266 188.6 260.1 194.9 256.2C201.2 252.3 210.2 246.3 210.6 242.7C210.8 239.7 211.2 238 208.5 238Z"/>
-          <path d="M151.9 249.4C150 249.4 145.9 250.3 147.1 254.3C148.3 258.3 152.8 273.5 161.6 271.6C170.4 269.8 162.3 259.5 162.3 259.5C162.3 259.5 153.7 249.4 151.9 249.4Z"/>
-          <path d="M314.9 225.6C313.4 225.6 311.7 228.8 311.5 232.3C311.1 235.5 307.2 242.7 303.8 246C299.7 248.8 284.5 254 292.4 255.9C299.8 256.6 309.5 249.5 312 246.1C315.2 241.8 317.4 237.7 317.3 232.7C317.2 227.2 315.6 225.6 314.9 225.6Z"/>
-          <path d="M253.1 235.4C250.9 234.2 244.8 231.8 244.6 234.8C244.3 237.9 252.4 250.1 256.3 252.3C260.1 254.4 285.2 265 291.9 258.8C299.6 252.1 279.5 252.8 267.6 247.2C259.7 243.5 253.9 235.8 253.1 235.4Z"/>
-          <path d="M273.2 297.3C269.6 297.9 266.1 300.2 268.8 306.8C276.5 315.4 291.8 331.1 291.5 338.4C291.2 345.8 288.5 365.4 293.2 364.1C304.8 361.4 301.4 334.8 299.5 326.4C294.5 314.8 276.9 296.6 273.2 297.3Z"/>
+      <div class="patch-frame">${img("source-612")}
+        <svg id="patch-guides" viewBox="0 0 414 474" aria-hidden="true" focusable="false">
+          <path d="M146 116 Q150 112 152 122 L149 158 Q147 165 143 159 Z"/>
+          <path d="M157 118 Q161 111 164 121 L169 150 Q169 159 164 155 Z"/>
+          <path d="M176 111 Q180 108 181 116 L184 137 Q182 146 178 137 Z"/>
+          <path d="M82 209 Q99 218 132 202 Q140 202 135 209 Q106 227 83 217 Q77 213 82 209Z"/>
+          <path d="M186 196 Q188 191 196 196 Q220 205 245 196 Q255 195 249 202 Q226 216 203 207 Q189 204 186 196Z"/>
+          <path d="M245 195 Q263 184 267 186 Q273 190 253 198 Q245 201 245 195Z"/>
+          <path d="M119 248 Q127 244 119 258 Q103 276 106 300 Q108 319 101 314 Q89 291 102 269 Z"/>
+          <path d="M191 239 Q198 235 208 251 Q239 285 228 305 Q223 315 222 301 Q223 277 203 258 Q188 244 191 239Z"/>
+          <path d="M136 265 Q156 270 175 263 Q184 264 176 270 Q158 277 138 272 Q132 270 136 265Z"/>
+          <path d="M140 271 Q145 267 150 280 Q147 286 140 271Z M158 273 Q162 267 162 281 Q157 287 158 273Z M176 270 Q182 265 176 280 Q170 283 176 270Z"/>
         </svg>
       </div>
-      <figcaption>${span("source")}</figcaption>
+      <figcaption><span>${span("source")} · 6.12s</span>
+        <button type="button" class="patch-toggle" aria-controls="patch-guides"
+          aria-expanded="true" data-shot="hideAreas"></button>
+      </figcaption>
     </figure>
-    <figure>${img("contour")}<figcaption>${span("retouched")}</figcaption></figure>
-    <button type="button" class="patch-toggle" aria-controls="patch-guides"
-      aria-expanded="true" data-shot="hideAreas"></button>
+    <figure>${img("whik-612")}<figcaption>${span("whikLabel")}</figcaption></figure>
+    <figure>${img("final-612")}<figcaption><span>${span("retouched")} · 6.12s</span></figcaption></figure>
   </div>`;
 }
 
@@ -260,8 +234,7 @@ function mountLightReferences(root) {
 // final background, fine edge hairs and column in place throughout the A/B.
 function gradeStudy() {
   return `<figure class="grade-study">
-    <button type="button" class="grade-toggle" aria-pressed="true"
-        aria-labelledby="grade-label" aria-describedby="grade-note">
+    <button type="button" class="grade-screen" aria-describedby="grade-caption">
       <svg class="grade-frame" viewBox="0 0 960 540" aria-hidden="true">
         <defs>
           <filter id="grade-soften" x="-5%" y="-5%" width="110%" height="110%">
@@ -280,21 +253,49 @@ function gradeStudy() {
               Q664 359 662 371 L659 381 Q675 421 666 470 L655 527
               Q651 534 634 544 Z"/>
           </mask>
+          <clipPath id="grade-band">
+            <path data-sweep d="M0 0H302L842 540H540Z"/>
+          </clipPath>
         </defs>
-        <image href="${folder}final.webp?v=105" width="960" height="540"/>
-        <image class="grade-plate" href="${folder}street.webp?v=105" width="960" height="540" mask="url(#grade-subject)"/>
+        <image id="grade-final" href="${folder}final.webp?v=105" width="960" height="540"/>
+        <image href="${folder}street.webp?v=105" width="960" height="540" mask="url(#grade-subject)"/>
+        <use href="#grade-final" clip-path="url(#grade-band)"/>
+        <path data-sweep d="M0 0L540 540M302 0L842 540" stroke="currentColor"
+              stroke-opacity=".87" stroke-width="1.3" vector-effect="non-scaling-stroke" fill="none"/>
       </svg>
-      <span class="grade-action">
-        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/><circle cx="12" cy="12" r="3"/>
-          <path class="grade-slash" d="M3 3L21 21"/>
+      <span class="grade-play" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+          <path class="grade-pause-icon" d="M4 3h3v12H4zM11 3h3v12h-3z"/>
+          <path class="grade-play-icon" d="M4 2L16 9 4 16Z"/>
         </svg>
-        <span id="grade-label" data-shot="subjectGrade"></span>
-        <span class="grade-state" aria-hidden="true"></span>
       </span>
     </button>
-    <figcaption id="grade-note" data-shot="gradeNote"></figcaption>
+    <figcaption id="grade-caption">
+      <span class="grade-key">${span("gradeAfter")}</span>
+      ${span("gradeNote")}
+    </figcaption>
   </figure>`;
+}
+
+function mountGrade(grade, t) {
+  const button = grade.querySelector(".grade-screen");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  let visible = !("IntersectionObserver" in window);
+  function sync() {
+    grade.classList.toggle("is-running", visible && !paused && !document.hidden);
+    button.classList.toggle("is-paused", paused);
+    button.setAttribute("aria-label", t(paused ? "gradePlay" : "gradePause"));
+  }
+  button.addEventListener("click", () => { paused = !paused; sync(); });
+  motion.addEventListener("change", () => { paused = motion.matches; sync(); });
+  document.addEventListener("visibilitychange", sync);
+  if (!visible) new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(button);
+  sync();
+  return sync;
 }
 
 function processLoop(file) {
@@ -306,15 +307,27 @@ function processLoop(file) {
 
 const chapters = {
   laundromat: () =>
-    chapter(1, "model", "3D Modeling", '<div data-laundry></div>') +
+    chapter(1, "model", "3D Modeling",
+      wipe("wash-render.avif","wash-wire-aligned.avif","1920/1026","washRender","washWire","wash-compare",50) +
+      '<div data-laundry></div><div data-room></div>') +
     chapter(2, "night", "Day for Night", wipe("day","outage","16/9","day","outage","day-night") + lightReferences()) +
     chapter(3, "relight", "Character Relighting", relightPair()),
   cleanup: () =>
     chapter(1, "tracking", "Segmented Tracking", trackingFlow()) +
     chapter(2, "shadow", "Shadow Recovery", wipe("flat","shadows","896/560") + shadowSteps()),
   "de-aging": () =>
-    chapter(1, "face", "Face Map", patchPair()) +
-    chapter(2, "beauty", "Facial Patch & Beauty Retouch", processLoop("beauty") + strip(["neck","skin","lines","contour"], "shot-beauty")),
+    `<section class="test-flow" aria-labelledby="copycat-heading">
+      <p class="eyebrow">01 &nbsp; / &nbsp; INITIAL APPROACH</p><h3 id="copycat-heading">CopyCat Test</h3>
+      <div class="solve test-comparison">
+        ${finding("Problem","testProblem","testIssue")}
+        ${finding("Solution","testSolution","whikStep")}
+      </div>
+      <figure class="test-screen">
+        <video class="copycat-film" muted playsinline loop controls preload="metadata" aria-label="CopyCat Test" src="${folder}copycat.mp4"></video>
+      </figure>
+    </section>` +
+    chapter(2, "face", "Face Map", patchPair()) +
+    chapter(3, "beauty", "Facial Patch & Beauty Retouch", processLoop("beauty") + strip(["neck","skin","lines","contour"], "shot-beauty")),
   roto: () =>
     chapter(1, "roto", "Rotoscoping", processLoop("spline")) +
     chapter(2, "color", "Color Matching", gradeStudy())
@@ -344,7 +357,7 @@ function showStill(viewer, stage) {
   display("texture");
 }
 
-function mountLaundry(slot) {
+function mountLaundry(slot, study) {
   const viewer = document.querySelector("#hangar-viewer").content.firstElementChild.cloneNode(true);
   const info = viewer.querySelector("[data-texture-note]");
   info.removeAttribute("data-hcopy");
@@ -362,12 +375,14 @@ function mountLaundry(slot) {
     progress.start();
     try {
       const [{modelingDetails},{modelCameras}] = await Promise.all([
-        import("./modeling-details.js?v=portfolio-104"), import("./model-cameras.js?v=modeling-collection-v2")
+        import("./modeling-details.js?v=portfolio-122"), import("./model-cameras.js?v=modeling-collection-v2")
       ]);
-      await startViewer(stage, viewer, modelingDetails.laundry, modelCameras.laundry, progress);
+      await startViewer(stage, viewer, {...modelingDetails.laundry, study}, modelCameras.laundry, progress);
       progress.update(100);
     } catch {
       showStill(viewer, stage);
+      const {modelingDetails} = await import("./modeling-details.js?v=portfolio-122");
+      study.fallback(modelingDetails.laundry.scene);
     } finally { progress.hide(); }
   }
   whenApproaching(stage, load);
@@ -377,18 +392,29 @@ export function createShotBreakdown(root, id) {
   root.classList.add("hg", "shots");
   root.innerHTML = chapters[id]();
   const slot = root.querySelector("[data-laundry]");
-  if (slot) { mountLaundry(slot); mountLightReferences(root); }
-  const grade = root.querySelector(".grade-toggle");
-  grade?.addEventListener("click", () => {
-    grade.setAttribute("aria-pressed", String(grade.getAttribute("aria-pressed") !== "true"));
-  });
+  const study = slot && roomStudy(root.querySelector("[data-room]"), "laundry");
+  if (slot) { mountLaundry(slot, study); mountLightReferences(root); }
+  const grade = root.querySelector(".grade-study");
   const sliders = root.querySelectorAll("[data-compare]");
   for (const input of sliders) {
     input.addEventListener("input", () => input.parentElement.style.setProperty("--cut", input.value+"%"));
   }
+  for (const player of root.querySelectorAll(".copycat-film")) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) continue;
+    let resume = true;
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (resume) player.play().catch(() => {});
+      } else if (!player.paused) {
+        player.pause();
+        resume = true;
+      } else if (player.currentTime > 0) resume = false;
+    }).observe(player);
+  }
   const clip = root.querySelector(".hg-loop");
   let langIndex = 0;
   const t = key => shotCopy[key][langIndex];
+  const updateGrade = grade && mountGrade(grade, t);
   const translateMatte = id === "cleanup" ? mountShadowSteps(root, t) : null;
   const guides = root.querySelector("#patch-guides");
   const toggleGuides = root.querySelector(".patch-toggle");
@@ -427,7 +453,9 @@ export function createShotBreakdown(root, id) {
   return lang => {
     langIndex = {ko:0,ja:1,en:2}[lang] ?? 0;
     translateMatte?.();
+    updateGrade?.();
     if (slot) {
+      study.language(lang);
       const category = document.querySelector("#process-category");
       category.lang = lang;
       category.textContent = t("room");

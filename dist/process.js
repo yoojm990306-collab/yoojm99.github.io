@@ -1,7 +1,6 @@
-import { compositingNotes, notesLabels } from "./compositing-notes.js?v=tool-101";
-import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-v1";
+import { applyLanguage, onLanguageChange, translate } from "./locale.js?v=contact-layout-137";
 import { projects } from "./projects.js?v=shot-notes-1";
-import { createComparison } from "./comparison.js?v=contact-layout-v1";
+import { createComparison } from "./comparison.js?v=contact-layout-137";
 
 applyLanguage();
 
@@ -24,18 +23,28 @@ const videoCaption = document.querySelector("#process-video-caption");
 const comparisonContainer = document.querySelector("#process-comparison");
 const breakdownSection = document.querySelector("#compositing-breakdown");
 const breakdownStages = document.querySelector("#compositing-breakdown-stages");
-let updateBreakdown;
+let updateBreakdown, updateStudy;
 if (projectId === "hangar") {
-  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=107");
+  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=137");
   updateBreakdown = createHangarBreakdown(breakdownStages);
-} else if (!isTool) {
-  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=107");
+} else if (isTool) {
+  const { createPrecomp } = await import("./precomp.js?v=137");
+  updateBreakdown = createPrecomp(breakdownStages);
+} else {
+  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=137");
   updateBreakdown = createShotBreakdown(breakdownStages, projectId);
+  const variant = new URLSearchParams(location.search).get("face");
+  if (projectId === "de-aging" && ["motion", "focus", "matte"].includes(variant)) {
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "./face-study.css?v=108b";
+    document.head.append(style);
+    const { setupFaceStudy } = await import("./face-study.js?v=108b");
+    updateStudy = setupFaceStudy(breakdownStages, variant);
+  }
 }
-if (updateBreakdown) document.querySelector(".shot-notes").remove();
-const steps = document.querySelector("#process-steps");
-const stepsTitle = document.querySelector("#process-stages-title");
-const caseSections = document.querySelectorAll("[data-tool-case]");
+breakdownSection.hidden = false;
+const stepsTitle = document.querySelector("#compositing-breakdown-title");
 const backLinks = [document.querySelector("#process-back-top"), document.querySelector("#process-back-bottom")];
 const identity = document.querySelector("#process-identity");
 let comparison;
@@ -44,19 +53,14 @@ title.textContent = project.title;
 period.textContent = project.period ?? "";
 period.parentElement.hidden = !project.period;
 tools.textContent = project.tools.join(" · ");
-if (video) video.poster = `${mediaDirectory}/${projectId}.webp${assetVersion}`;
+if (video && !isTool) video.poster = `${mediaDirectory}/${projectId}.webp${assetVersion}`;
 if (isTool) {
   document.querySelector(".process-main").classList.add("tool-process");
   document.querySelector("#process-category").textContent = project.category;
-  document.querySelector("#process-stages-label").hidden = true;
-  document.querySelector("#process-intro").hidden = true;
-  document.querySelector("#tool-case-background").hidden = false;
-  document.querySelector("#tool-case-chapters").hidden = false;
+  stepsTitle.hidden = true;
   document.querySelector("#process-tool-download").hidden = false;
-  document.querySelector("#process-instructions").hidden = false;
 } else {
   document.querySelector(".process-main").classList.add("compositing-process");
-  breakdownSection.hidden = false;
   if (hasComparison) {
     comparisonContainer.hidden = false;
     comparison = createComparison(comparisonContainer);
@@ -66,15 +70,9 @@ if (isTool) {
   }
 }
 
-function updateToolCase(copy, lang) {
-  for (const section of caseSections) {
-    const content = copy.caseStudy[section.dataset.toolCase];
-    section.querySelector("h2").textContent = content.title;
-    section.querySelector("p").textContent = content.description;
-    section.querySelector("figcaption").textContent = content.caption;
-  }
-
+function updateDemo(lang) {
   const filename = project.demoVideos[lang] ?? project.demoVideos.ko;
+  video.poster = `${mediaDirectory}/tool-cover-${project.demoVideos[lang] ? lang : "ko"}.webp`;
   const source = `${mediaDirectory}/${filename}?v=final`;
   if (video.getAttribute("src") === source) return;
   const time = video.currentTime;
@@ -87,8 +85,6 @@ function updateToolCase(copy, lang) {
 const projectOrder = Object.keys(projects);
 const projectIndex = projectOrder.indexOf(projectId);
 const neighbors = document.querySelector("#process-neighbors");
-const noteTemplate = document.querySelector("#shot-note-template");
-
 function setNeighbor(direction, offset, label, lang) {
   const id = projectOrder[(projectIndex + offset + projectOrder.length) % projectOrder.length];
   const entry = projects[id];
@@ -99,27 +95,8 @@ function setNeighbor(direction, offset, label, lang) {
   link.querySelector(".model-neighbor-preview span").textContent = entry.title;
 }
 
-function renderNotes(lang) {
-  const labels = notesLabels[lang] ?? notesLabels.ko;
-  const heading = document.querySelector("#shot-notes-title");
-  if (!heading) return;
-  heading.textContent = labels[0];
-  const entries = compositingNotes[projectId].map((entry, index) => {
-    const [title, ...paragraphs] = entry[lang] ?? entry.ko;
-    const article = noteTemplate.content.cloneNode(true);
-    article.querySelector(".shot-number").textContent = String(index + 1).padStart(2, "0");
-    article.querySelector(".shot-topic").textContent = title;
-    article.querySelectorAll("dl > div").forEach((row, i) => {
-      row.querySelector("dt").textContent = labels[i + 1];
-      row.querySelector("dd").textContent = paragraphs[i];
-    });
-    return article;
-  });
-  document.querySelector("#shot-notes-list").replaceChildren(...entries);
-}
-
 function renderNeighbors(lang) {
-  neighbors.setAttribute("aria-label", (notesLabels[lang] ?? notesLabels.ko)[4]);
+  neighbors.setAttribute("aria-label", ({ko:"다른 Nuke 작품", ja:"他のNuke作品", en:"Other Nuke projects"})[lang]);
   setNeighbor("prev", -1, translate("modelPrevious", "이전 작품"), lang);
   setNeighbor("next", 1, translate("modelNext", "다음 작품"), lang);
 }
@@ -127,28 +104,13 @@ function renderNeighbors(lang) {
 function updateLanguage() {
   const copy = translate(projectId, project);
   const lang = document.documentElement.lang;
-  renderNotes(lang);
   renderNeighbors(lang);
   summary.textContent = copy.summary;
   if (videoCaption) videoCaption.textContent = isTool ? translate("toolDemo", "실행 영상") : translate("processVideo", "작품 영상");
-  stepsTitle.textContent = isTool ? translate("toolSteps", "사용 방법") : translate("processTitle", "제작과정");
-  if (isTool) {
-    steps.replaceChildren(...copy.steps.map((step, index) => {
-      const item = document.createElement("li");
-      const number = document.createElement("span");
-      number.className = "process-step-number";
-      number.setAttribute("aria-hidden", "true");
-      number.textContent = String(index + 1).padStart(2, "0");
-      const text = document.createElement("p");
-      text.textContent = step;
-      item.append(number, text);
-      return item;
-    }));
-    updateToolCase(copy, lang);
-  } else {
-    if (updateBreakdown) updateBreakdown(lang);
-    comparison?.refreshLanguage();
-  }
+  if (isTool) updateDemo(lang);
+  updateBreakdown?.(lang);
+  updateStudy?.(lang);
+  comparison?.refreshLanguage();
   for (const link of backLinks) link.href = `./index.html?project=${encodeURIComponent(projectId)}&lang=${lang}#selected-work`;
   identity.href = `./?lang=${lang}#top`;
   document.title = `${project.title} — ${isTool ? videoCaption.textContent : stepsTitle.textContent} · Ja Min Yu`;

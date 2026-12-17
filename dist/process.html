@@ -7,11 +7,12 @@
   <meta name="description" content="유자민의 VFX 작품 제작과정">
   <title>제작과정 — Ja Min Yu</title>
   <link rel="stylesheet" href="./styles.css?v=shot-notes-1">
-  <link rel="stylesheet" href="./detail-header.css?v=1">
-  <link rel="stylesheet" href="./hangar.css?v=107">
-  <link rel="stylesheet" href="./shots.css?v=107">
+  <link rel="stylesheet" href="./detail-header.css?v=136">
+  <link rel="stylesheet" href="./hangar.css?v=128">
+  <link rel="stylesheet" href="./shots.css?v=135">
   <link rel="stylesheet" href="./laundry-light.css?v=107">
-  <script type="module" src="./process.js?v=107"></script>
+  <link rel="stylesheet" href="./precomp.css?v=137">
+  <script type="module" src="./process.js?v=137"></script>
 </head>
 <body class="process-page">
   <a class="skip-link" href="#main" data-i18n="skipLink">본문으로 건너뛰기</a>
@@ -41,68 +42,12 @@
         <div><dt data-i18n="toolsLabel">도구</dt><dd id="process-tools">Maya · Substance Painter · V-Ray · Nuke · Higgsfield</dd></div>
       </dl>
     </div>
-    <section class="case-section" id="tool-case-background" data-tool-case="background" aria-labelledby="tool-case-background-title" hidden>
-      <div class="case-copy">
-        <h2 id="tool-case-background-title"></h2>
-        <p></p>
-      </div>
-      <figure>
-        <img src="./assets/reel-2026-v02/precomp-case-graph.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
-        <figcaption></figcaption>
-      </figure>
-    </section>
     <div class="inline-comparison" id="process-comparison" role="group" aria-label="합성 전후 비교"
       data-i18n="compare" data-i18n-attribute="aria-label" hidden></div>
     <figure class="process-film">
       <video id="process-video" controls playsinline preload="metadata" aria-labelledby="process-video-caption"></video>
       <figcaption id="process-video-caption">작품 영상</figcaption>
     </figure>
-    <section class="shot-notes" aria-labelledby="shot-notes-title">
-      <h2 id="shot-notes-title"></h2>
-      <div id="shot-notes-list"></div>
-    </section>
-    <template id="shot-note-template">
-      <article class="shot-note">
-        <h3><span class="shot-number" aria-hidden="true"></span><span class="shot-topic"></span></h3>
-        <dl>
-          <div><dt></dt><dd></dd></div>
-          <div><dt></dt><dd></dd></div>
-          <div><dt></dt><dd></dd></div>
-        </dl>
-      </article>
-    </template>
-    <div id="tool-case-chapters" hidden>
-      <section class="case-section" data-tool-case="inputs" aria-labelledby="tool-case-inputs-title">
-        <div class="case-copy">
-          <h2 id="tool-case-inputs-title"></h2>
-          <p></p>
-        </div>
-        <figure>
-          <img src="./assets/reel-2026-v02/precomp-case-input.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
-          <figcaption></figcaption>
-        </figure>
-      </section>
-      <section class="case-section" data-tool-case="layout" aria-labelledby="tool-case-layout-title">
-        <div class="case-copy">
-          <h2 id="tool-case-layout-title"></h2>
-          <p></p>
-        </div>
-        <figure>
-          <img src="./assets/reel-2026-v02/precomp-case-layout.webp" alt="" width="740" height="726" loading="lazy" decoding="async">
-          <figcaption></figcaption>
-        </figure>
-      </section>
-      <section class="case-section" data-tool-case="output" aria-labelledby="tool-case-output-title">
-        <div class="case-copy">
-          <h2 id="tool-case-output-title"></h2>
-          <p></p>
-        </div>
-        <figure>
-          <img src="./assets/reel-2026-v02/precomp-case-render.webp" alt="" width="1200" height="486" loading="lazy" decoding="async">
-          <figcaption></figcaption>
-        </figure>
-      </section>
-    </div>
     <section class="compositing-breakdown" id="compositing-breakdown" aria-labelledby="compositing-breakdown-title" hidden>
       <h2 id="compositing-breakdown-title" data-i18n="processTitle">제작과정</h2>
       <div id="compositing-breakdown-stages"></div>
@@ -150,14 +95,6 @@
         <p class="model-viewer-note" data-hcopy="still" data-still hidden></p>
       </section>
     </template>
-    <section class="process-stages" id="process-instructions" aria-labelledby="process-stages-title" hidden>
-      <div>
-        <p class="eyebrow" id="process-stages-label" lang="en">Behind the shot</p>
-        <h2 id="process-stages-title">제작과정</h2>
-        <p id="process-intro" data-i18n="processIntro">한 장면이 완성되기까지의 작업을 순서대로 정리했습니다.</p>
-      </div>
-      <ol id="process-steps" class="process-step-list"></ol>
-    </section>
     <nav id="process-neighbors" aria-label="다른 Nuke 작품">
       <a rel="prev" class="modeling-arrow modeling-arrow-prev model-detail-arrow">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>

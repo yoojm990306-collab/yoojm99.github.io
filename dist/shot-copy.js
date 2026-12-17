@@ -1,5 +1,20 @@
 // Korean, Japanese, English. Shared media stay mounted when the language changes.
 export const shotCopy = {
+  trackingProblem: ["벽을 가릴 때 밀리는 패치","遮蔽によるパッチのずれ","Patch drift during occlusion"],
+  trackingSolution: ["구간별로 추적 영역 변경","区間ごとに追跡範囲を変更","Separate tracking regions for each segment"],
+  shadowProblem: ["클린업 과정에서 사라진 그림자","クリーンアップで消えた影","Shadow lost during cleanup"],
+  shadowSolution: ["원본 그림자 분리 및 매트 복원","元の影の抽出とマットの修復","Isolating the shadow and repairing its matte"],
+  faceProblem: ["표정에 따라 달라지는 주름의 위치","表情に伴うしわの移動","Facial lines shift with expression"],
+  faceSolution: ["얼굴 움직임을 따라가는 개별 마스크","顔の動きに追従する部位別マスク","Individual masks that follow facial movement"],
+  testProblem: ["프레임 간 일관성 저하","フレーム間のばらつき","Inconsistent results across frames"],
+  testIssue: ["CopyCat을 활용해 디에이징을 시도했지만, 얼굴의 크기와 표정이 달라지면서 일부 영역의 색상과 질감이 불안정해졌습니다. 목 부분에는 보정 영역의 경계가 드러났습니다.","CopyCatで若返りを試みましたが、顔の大きさや表情が変わると、一部の色や質感にばらつきが生じました。首元には補正範囲の境界も残りました。","As the face changed size and expression in my CopyCat test, color and texture fluctuated in parts of the face. A visible edge appeared at the base of the neck."],
+  testNeck: ["목 아래에 드러난 보정 경계","首元に残った補正の境界","Visible edge at the base of the neck"],
+  testColor: ["눈썹 주변의 변색과 입술 색상 변화","眉の周りの変色と唇の色の変化","Discoloration around the brow and a shift in lip color"],
+  testSolution: ["WHIK Studio의 Face Map과 부위별 패치 합성","WHIK StudioのFace Mapと部位別の合成","WHIK Studio Face Map and selective patching"],
+  whikStep: ["WHIK Studio의 Face Map으로 디에이징 소스를 제작했습니다. 얼굴의 움직임과 원래 피부 질감을 살리기 위해 원본과 비교하며 필요한 부분만 골라 Nuke에서 합성했습니다.","WHIK StudioのFace Mapで若返り用の素材を作成しました。表情と肌の質感を保つため、元映像と比較しながら必要な部分だけをNukeで合成しました。","I created a de-aged plate with Face Map in WHIK Studio. I compared it with the original and composited selected areas in Nuke to retain facial movement and skin texture."],
+  whikLabel: ["WHIK Studio · Face Map — 머리카락 경계 왜곡 (6.12초)","WHIK Studio · Face Map — 髪の輪郭のゆがみ（6.12秒）","WHIK Studio · Face Map — Hair distortion (6.12 s)"],
+  washRender: ["렌더 · 00:04", "レンダー · 00:04", "Render · 00:04"],
+  washWire: ["와이어 · 렌더 시점", "ワイヤー · レンダー視点", "Wireframe · Render camera"],
   room: ["Compositing / 세탁소", "Compositing / コインランドリー", "Compositing / Laundromat"],
   model: ["세탁소 공간 제작", "コインランドリーのモデリング", "Building the laundromat"],
   modelA: [
@@ -31,14 +46,14 @@ export const shotCopy = {
   highlights: ["금속 하이라이트 보정", "金属のハイライト調整", "Refining metal highlights"],
   relight: ["인물 라이팅 보정", "人物のライティング調整", "Lighting the performer"],
   relightA: [
-    "정전 전에는 인물의 피부와 의상 색을 배경에 맞춘 뒤, 천장 형광등을 향해 고개를 들 때 이마와 어깨에 빛이 닿도록 밝기를 조절했습니다.",
-    "停電前は肌や衣服の色を背景に合わせた後、人物が天井の蛍光灯を見上げた時に額や肩に光が当たるよう、明るさを調整しました。",
-    "With the lights on, I matched the skin and clothing to the room, then brought out the light on her forehead and shoulders as she looked up at the fluorescent fixtures."
+    "정전 전에는 인물의 피부와 의상 색을 배경에 맞춘 뒤 이마와 어깨에 빛이 닿도록 밝기를 조절했습니다.",
+    "停電前は肌や衣服の色を背景に合わせた後、額や肩に光が当たるよう、明るさを調整しました。",
+    "With the lights on, I matched the skin and clothing to the room, then brought out the light on her forehead and shoulders."
   ],
   relightB: [
-    "정전 후에는 화면 왼쪽 세탁기에 비친 반사광을 기준으로 얼굴과 목, 재킷에 따뜻한 빛을 더했습니다. 반대편은 어둡게 남겨 빛의 방향이 드러나도록 했습니다.",
-    "停電後は画面左の洗濯機に映る反射光を手がかりに、顔や首、ジャケットに暖色の光を加えました。反対側には影を残し、光の方向が伝わるようにしました。",
-    "After the blackout, I used the reflections on the washers at screen left to guide the warm light on her face, neck and jacket. I kept the far side in shadow to show where the light was coming from."
+    "정전 후에는 화면 왼쪽 세탁기의 빛을 기준으로 얼굴과 목, 재킷에 따뜻한 빛을 더했습니다. 반대편은 어둡게 남겨 빛의 방향이 드러나도록 했습니다.",
+    "停電後は画面左の洗濯機の光を手がかりに、顔や首、ジャケットに暖色の光を加えました。反対側には影を残し、光の方向が伝わるようにしました。",
+    "After the blackout, I used the light from the washer on the left to guide the warm light on her face, neck and jacket. I kept the far side in shadow to show where the light was coming from."
   ],
   afterOutage: ["정전 후", "停電後", "Power off"],
   correction: ["색 보정", "色補正", "Correction"],
@@ -47,15 +62,15 @@ export const shotCopy = {
   humanLight: ["인물 라이팅", "人物のライティング", "Human Light"],
   tracking: ["구간 분리 트래킹", "区間別のトラッキング", "Tracking in two sections"],
   trackingA: [
-    "카메라가 불규칙하게 움직이고 인물의 팔이 벽을 가리면서, 같은 영역만 계속 추적하면 벽 패치가 밀렸습니다. 80프레임을 기준으로 구간을 나누고, 각 구간에서 잘 보이는 벽의 특징을 골라 Planar Tracking을 했습니다.",
-    "不規則なカメラの動きに加え、人物の腕で壁の一部が隠れるため、同じ範囲を追い続けるとパッチがずれました。80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を選んでプラナートラッキングを行いました。",
-    "Irregular camera movement and the boy’s arm obscuring the wall caused the patch to drift. I split the planar track at frame 80 and chose visible features for each section."
-  ],
+    "카메라가 불규칙하게 움직이고 인물의 팔이 벽을 가리면서, 같은 영역만 계속 추적하면 벽 패치가 밀렸습니다.",
+    "不規則なカメラの動きに加え、人物の腕で壁の一部が隠れるため、同じ範囲を追い続けるとパッチがずれました。",
+    "Irregular camera movement and the boy’s arm obscuring the wall caused the patch to drift."
+],
   trackingB: [
-    "각 구간의 트래킹 데이터를 CornerPin2D에 연결해 벽의 움직임을 안정화했습니다. Dissolve로 80프레임까지는 Track A를, 81프레임부터는 Track B를 사용했습니다. 이 움직임에 맞춰 Photoshop의 생성형 AI로 보수한 벽 패치와 원래 게시판을 합성했습니다.",
-    "各区間のトラッキングデータをCornerPin2Dに適用して壁をスタビライズし、Dissolveで80フレーム目までのTrack Aから81フレーム目以降のTrack Bに切り替えました。その動きに合わせ、Photoshopの生成AIで補修した壁のパッチと元の掲示板を合成しました。",
-    "I used each planar track to stabilize the wall with CornerPin2D. A Dissolve switched from Track A on frame 80 to Track B on frame 81. I used the motion to place the wall patch I made with Photoshop’s generative AI and composite the original board back in."
-  ],
+    "구간별로 잘 보이는 벽의 특징을 골라 Planar Tracking을 했습니다. Dissolve로 80프레임까지는 Track A를, 81프레임부터는 Track B를 적용해 Photoshop의 생성형 AI로 보수한 벽 패치와 원래 게시판을 합성했습니다.",
+    "80フレーム目を境に区間を分け、それぞれで見えやすい壁の特徴を選んでプラナートラッキングを行いました。各区間のトラッキングデータをDissolveでつなぎ、80フレーム目までのTrack Aから81フレーム目以降のTrack Bに切り替えました。その動きに合わせ、Photoshopの生成AIで補修した壁のパッチと元の掲示板を合成しました。",
+    "I split the planar track at frame 80 and chose visible features for each section. I used Dissolve to switch from Track A on frame 80 to Track B on frame 81. I used the motion to place the wall patch I made with Photoshop’s generative AI and composite the original board back in."
+],
   early: ["왼쪽 벽의 벗겨진 페인트와 게시판 위 전선관", "左の壁の塗装の剥がれと掲示板上の配管", "Peeling paint on the left and the conduit above the board"],
   late: ["기존 두 영역에 게시판 오른쪽 아래의 흠집 세 곳 추가", "同じ2か所に掲示板の右下の傷3か所を追加", "The same two regions plus three marks below the right side of the board"],
   same: ["두 구간의 추적 영역을 같은 원본 프레임에 겹쳐 비교했습니다.", "比較のため、両区間のトラッキング範囲を同じ元映像のフレームに重ねています。", "Both sets of tracking regions are shown on the same source frame for comparison."],
@@ -80,16 +95,8 @@ export const shotCopy = {
   prevMatte: ["이전 단계", "前の工程", "Previous stage"],
   nextMatte: ["다음 단계", "次の工程", "Next stage"],
   face: ["얼굴 움직임에 대응하는 작업 영역 확보", "顔の動きに追従するマスクの作成", "Masks that follow the face"],
-  faceA: [
-    "고개를 돌리거나 표정이 바뀌면 눈 밑과 입가의 주름도 함께 움직입니다. 움직이는 얼굴에 맞춰 보정할 수 있도록 WHIK Studio의 Face Map으로 디에이징 소스를 만들었습니다.",
-    "顔の向きや表情が変わると、目の下や口元のしわも動きます。その動きに合わせて補正できるよう、WHIK StudioのFace Mapで若返り用の素材を作成しました。",
-    "The lines under the eyes and around the mouth shift as the actor turns her head or changes expression. I used Face Map in WHIK Studio to create a de-aged plate that follows those movements."
-  ],
-  faceB: [
-    "Nuke에서 미간, 양쪽 눈 밑, 인중과 입가에 각각 마스크를 만들었습니다. 부위별로 마스크가 움직임을 따라가도록 조정해 필요한 부분만 패치로 쓸 수 있게 했습니다.",
-    "Nukeで眉間、左右の目の下、鼻の下、口元にそれぞれマスクを作りました。各部位の動きに合わせてマスクを調整し、必要な部分だけをパッチとして切り出しました。",
-    "In Nuke, I drew separate masks between the brows, beneath each eye, above the upper lip and at the corners of the mouth. I adjusted each mask to follow the local movement, isolating just the areas I needed for patches."
-  ],
+  faceA: ["Face Map에서 머리카락이 배경 쪽으로 늘어졌습니다. 얼굴만 골라 쓰려 해도 표정에 따라 눈 밑과 입가의 주름이 움직여 패치 위치를 계속 맞춰야 했습니다.","Face Mapでは髪が背景に向かって引き伸ばされました。顔の一部だけを使う場合も、表情に合わせて目の下や口元のしわを追う必要がありました。","Face Map stretched strands of hair into the background. Even when using only parts of the face, I needed to follow the lines under the eyes and around the mouth as the actor’s expression changed."],
+  faceB: ["Nuke에서 미간, 양쪽 눈 밑, 인중과 입가에 각각 마스크를 만들고 부위별 움직임에 맞춰 조정했습니다.","Nukeで眉間、左右の目の下、鼻の下、口元にマスクを作り、それぞれの動きに合わせて調整しました。","In Nuke, I drew separate masks between the brows, under each eye, above the upper lip and at the corners of the mouth. I adjusted each mask to follow the local movement."],
   source: ["원본", "元映像", "Original plate"],
   retouched: ["최종 합성", "最終合成", "Final composite"],
   showAreas: ["패치 부위 보기", "パッチの範囲を表示", "Show patch areas"],
@@ -122,20 +129,22 @@ export const shotCopy = {
   ],
   color: ["인물과 배경의 색감 조정", "人物と背景の色合わせ", "Matching the subject to the background"],
   colorA: [
-    "새 배경의 빛에 맞춰 Grade로 인물의 밝기를 올리고 ColorCorrect로 채도를 살짝 높였습니다. 얼굴의 명암과 흰 셔츠의 주름이 자연스럽게 남도록 보정했습니다.",
-    "新しい背景の光に合わせて、Gradeで人物を明るくし、ColorCorrectで彩度を少し上げました。顔の陰影や白いシャツのしわが自然に残るように調整しました。",
-    "I used Grade to brighten the subject and ColorCorrect to raise the saturation slightly. I matched the light in the new background while keeping the shadows on her face and the folds in her white shirt."
+    "새 배경의 빛에 맞춰 Grade로 인물의 밝기를 올리고 ColorCorrect로 채도를 살짝 높였습니다.",
+    "新しい背景の光に合わせて、Gradeで人物を明るくし、ColorCorrectで彩度を少し上げました。",
+    "I used Grade to brighten the subject and ColorCorrect to raise the saturation slightly."
   ],
   colorB: [
     "머리카락과 함께 남긴 기둥은 HueCorrect로 안쪽의 붉은 기를 줄이고 Grade로 바깥쪽을 어둡게 했습니다. 배경의 초점과 그레인도 원본에 맞춰 머리카락 경계가 자연스럽게 이어지도록 했습니다.",
     "髪と一緒に残した柱は、内側の赤みをHueCorrectで抑え、外側をGradeで暗くしました。背景のピントとグレインも元映像に合わせ、髪の輪郭を背景になじませました。",
     "On the retained strip of column, I reduced the red cast along the inner edge with HueCorrect and darkened the outer edge with Grade. I matched the background’s defocus and grain to the plate to blend the hairline into the shot."
   ],
-  subjectGrade: ["인물 색보정", "人物の色補正", "Subject grade"],
+  gradePlay: ["색보정 비교 재생", "カラー補正の比較を再生", "Play the color comparison"],
+  gradePause: ["색보정 비교 일시 정지", "カラー補正の比較を一時停止", "Pause the color comparison"],
+  gradeAfter: ["사선 안쪽 · 보정 후", "斜線の内側 · 補正後", "Inside the band · Graded"],
   gradeNote: [
-    "최종 배경 위에서 원본 인물과 보정한 인물을 비교합니다.",
-    "背景を固定し、人物の色補正前と補正後を比較できます。",
-    "Toggle the subject’s grade to compare the original and corrected plate against the same background."
+    "바깥쪽은 최종 배경에 원본 인물을 합성해 보정 전 모습을 재구성했습니다.",
+    "外側は、完成した背景に元の人物を重ねて補正前の状態を再現しました。",
+    "Outside the band, the original subject is composited over the final background to recreate the ungraded view."
   ],
   compare: ["비교", "比較", "Compare"],
   beautyplay: ["얼굴 보정 과정 재생", "顔のレタッチ工程を再生", "Play the retouch breakdown"],

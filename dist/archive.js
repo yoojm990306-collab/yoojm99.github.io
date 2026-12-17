@@ -43,7 +43,7 @@ export function setupArchive() {
   const panel = document.getElementById("archive-works");
 
   const params = new URLSearchParams(location.search);
-  let current = params.get("archive") || (location.hash === "#filmography-title" ? "films" : "papa");
+  let current = params.get("archive") || "films";
   let groups, groupIndex;
 
   function selectGroup(index, remember = true) {
@@ -100,7 +100,7 @@ export function setupArchive() {
   });
 
   function refresh() {
-    groups = catalog(t);
+    groups = catalog(t).sort((a, b) => Number(b.id === "films") - Number(a.id === "films"));
     tabs.replaceChildren(...groups.map((group, index) => {
       const tab = element("button", group.name);
       tab.type = "button";

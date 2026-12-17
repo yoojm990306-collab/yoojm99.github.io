@@ -1,9 +1,9 @@
 import {
   Box3, Color, DirectionalLight, GLTFLoader, HDRLoader, HemisphereLight, LineBasicMaterial, MeshoptDecoder,
   NeutralToneMapping, OrbitControls, PCFShadowMap, PerspectiveCamera, PMREMGenerator, RoomEnvironment, Scene,
-  Vector3, WebGLRenderer
+  SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "./assets/modeling/three-viewer.min.js?v=studio-v3";
-import { loadScene } from "./scene-loader.js?v=portfolio-104";
+import { loadScene } from "./scene-loader.js?v=portfolio-138";
 
 // A scene can include its own RGBE lighting in a binary glTF buffer view.
 async function embeddedEnvironment(gltf, view) {
@@ -16,9 +16,74 @@ async function embeddedEnvironment(gltf, view) {
   }
 }
 
+// Room-scale reflection lobes follow the camera. Direct light, occlusion and
+// penumbras from the six Maya rectangles are already in the UV light maps.
+function hallReflections(shader) {
+  const varying = "varying vec3 vHallPosition;\n";
+  shader.vertexShader = varying + shader.vertexShader.replace(
+    "#include <begin_vertex>",
+    "#include <begin_vertex>\n vHallPosition = (modelMatrix * vec4(position, 1.0)).xyz;"
+  );
+  shader.fragmentShader = varying + shader.fragmentShader.replace(
+    "#include <aomap_fragment>",
+    `#include <aomap_fragment>
+    vec3 hallNormal = inverseTransformDirection(normal, viewMatrix);
+    // The lacquered door sheets share smooth normals with their bevels.
+    // Use the sheet plane for the window reflection, preserving curved edges.
+    vec3 plane = normalize(cross(dFdx(vHallPosition), dFdy(vHallPosition)));
+    float sheet = step(0.9998, plane.z) * (1.0 - step(-0.954, vHallPosition.z));
+    hallNormal = normalize(mix(hallNormal, plane, 0.94 * sheet));
+    vec3 hallRay = reflect(normalize(vHallPosition - cameraPosition), hallNormal);
+    vec3 frontRay = normalize(vec3(0.044, 0.0813, 1.2094) - vHallPosition);
+    vec3 topRay = normalize(vec3(0.0092, 0.3813, -0.4468) - vHallPosition);
+    float haze = mix(material.roughness * material.roughness, 0.25, sheet * 0.56);
+    vec3 width = vec3(0.124, 0.147, 0.19) + 0.128 * haze;
+    vec3 pane = (hallRay - frontRay) / width;
+    vec3 strip = (hallRay - topRay) / (0.24 + 0.65 * haze);
+    vec3 panels = vec3(0.895, 0.92, 1.0) * exp(-dot(pane, pane)) * 7.55
+                + vec3(0.82, 0.88, 1.0) * exp(-dot(strip, strip)) * 0.95;
+    vec3 roomLight = lightMapIrradiance * RECIPROCAL_PI;
+    // The warm, narrow return from the hall runs down the lacquer on the doors.
+    vec3 returnRay = normalize(vec3(0.254, 0.009, 0.515) - vHallPosition);
+    vec3 streak = (hallRay - returnRay) / (vec3(0.029, 0.126, 0.15) + 0.038 * haze);
+    float lacquer = 1.0 - smoothstep(-0.955, -0.949, vHallPosition.z);
+    panels += lacquer * vec3(11.6, 8.2, 5.9) * exp(-dot(streak, streak));
+    float atDoors = 1.0 - smoothstep(-0.93, -0.9, vHallPosition.z);
+    panels *= mix(0.26, 1.0, atDoors);
+    panels += atDoors * vec3(1.4, 1.44, 1.55) * (1.0 - sheet)
+             * smoothstep(0.76, 1.0, dot(hallRay, frontRay));
+    reflectedLight.indirectSpecular += roomLight * material.specularColor
+      * (0.38 * metalnessFactor + (panels + 0.09) / (1.0 + 5.0 * haze));`
+  );
+}
+
+// The six maps travel in the same GLB as the model. The clay and Maya
+// wire materials never sample them. Fall back to the studio on an old file.
+async function loadHallLights(gltf) {
+  const materials = new Set();
+  gltf.scene.traverse(object => {
+    if (object.isMesh && Number.isInteger(object.material.userData.hallLightMap)) materials.add(object.material);
+  });
+  if (!materials.size) return false;
+  const maps = await Promise.all(Array.from(materials, mat =>
+    gltf.parser.getDependency("texture", mat.userData.hallLightMap)));
+  if (maps.some(map => !map)) return false;
+  let index = 0;
+  for (const mat of materials) {
+    const map = maps[index++];
+    map.colorSpace = SRGBColorSpace;
+    mat.lightMap = map;
+    mat.lightMapIntensity = Math.PI * 2;
+    mat.toneMapped = false;
+    mat.onBeforeCompile = hallReflections;
+  }
+  return true;
+}
+
 export async function showModelScene(stage, viewer, detail, renderCamera, progress, jobs, surface) {
   const renderer = new WebGLRenderer({ canvas: surface, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const baseRatio = Math.min(window.devicePixelRatio, 1.75);
+  renderer.setPixelRatio(baseRatio);
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 0.94;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -27,6 +92,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     ? new HDRLoader().loadAsync(new URL(`./assets/modeling/${detail.environment}`, import.meta.url).href).catch(() => null)
     : null;
   let model;
+  let hallLights = false;
   try {
     const loadPart = async (job, index) => {
       const { url, transfer, report } = job;
@@ -47,6 +113,9 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     const [gltf, extra] = await Promise.all(jobs.map(loadPart));
     jobs.length = 0;
     model = gltf.scene;
+    // Let the study retain original UVs before orbit batching merges the meshes.
+    if (detail.study) detail.study.capture(model);
+    if (detail.hallStudio) hallLights = await loadHallLights(gltf).catch(() => false);
     if (extra) (model.getObjectByName("Laundry_Source_G") ?? model).add(extra.scene);
     const view = model.userData.environmentView;
     if (Number.isInteger(view)) {
@@ -62,7 +131,13 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   }
 
   const scene = new Scene();
-  scene.background = new Color("#151717");
+  const neutralBackground = new Color("#151717");
+  // A screen-space color gradient stays outside the orbit, depth and shadow passes.
+  const backdrop = detail.textureBackground
+    ? await new TextureLoader().loadAsync(new URL("./assets/modeling/" + detail.textureBackground, import.meta.url).href).catch(() => null)
+    : null;
+  if (backdrop) backdrop.colorSpace = SRGBColorSpace;
+  scene.background = neutralBackground;
   // Keep Maya's light blockers out of the camera framing and material switches.
   const blockers = model.getObjectByName("Maya_shadow_casters");
   if (blockers) {
@@ -76,7 +151,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   const environmentMap = await environmentLoad;
   progress.update(85);
   // The production probe lights the textured model only. Keep the original
-  // neutral studio on clay and wire, and the solid background in every mode.
+  // neutral studio on clay and wire, and opt in to a visible HDR only for open windows.
   let reflectionProbe;
   if (environmentMap) {
     const filtered = pmrem.fromEquirectangular(environmentMap).texture;
@@ -96,7 +171,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     return map;
   }
   if (!scene.environment) {
-    if (!reflectionProbe) scene.environment = studioMap(pmrem);
+    if (!reflectionProbe && !hallLights) scene.environment = studioMap(pmrem);
     scene.environmentIntensity = 0.43;
   }
   // Bake the artist's reflection-only cards once, at the windshield. Never
@@ -257,7 +332,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   const bounds = new Box3();
   const omit = new Set(detail.framingExcludes ?? []);
   model.traverse((object) => {
-    if (object.isMesh && !omit.has(object.name.replace(/\.\d+$/, ""))) {
+    if (object.isMesh && !(detail.frameSubjectOnly && detail.wireSources.test(object.name)) && !omit.has(object.name.replace(/\.\d+$/, ""))) {
       bounds.expandByObject(object);
     }
   });
@@ -323,13 +398,36 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   // Draw the same triangles and pixel grid in motion and at rest. Changing
   // either on pointer-down also changes texture mip levels and specular normals.
   // Coalesce orbit updates into one draw per frame on dense scenes.
+  // OrbitControls owns the destination. Interpolate the visible pose in
+  // orbit space so a quick turn never takes a shortcut through the model.
+  const view = camera.clone();
+  const pivot = new Vector3();
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let distance = 0;
+  let previousTime = 0;
   let queued = false;
   const paint = () => {
     if (canvas.hidden || queued) return;
     queued = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(time => {
       queued = false;
-      renderer.render(scene, camera);
+      const dt = previousTime ? Math.min(64, time - previousTime) : 16;
+      const radius = camera.position.distanceTo(controls.target);
+      const moving = distance && !reducedMotion.matches && (
+        view.quaternion.angleTo(camera.quaternion) > 0.00008 ||
+        pivot.distanceTo(controls.target) > radius * 0.00002 ||
+        Math.abs(distance - radius) > radius * 0.00002
+      );
+      const t = moving ? 1 - Math.exp(-dt / 47) : 1;
+      previousTime = moving ? time : 0;
+      view.projectionMatrix.copy(camera.projectionMatrix);
+      view.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+      view.quaternion.slerp(camera.quaternion, t);
+      pivot.lerp(controls.target, t);
+      distance += (radius - distance) * t;
+      view.position.set(0, 0, distance).applyQuaternion(view.quaternion).add(pivot);
+      renderer.render(scene, view);
+      if (moving) paint();
     });
   };
   let lastWidth;
@@ -364,7 +462,7 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
   scene.onBeforeRender = () => {
     if (!wireLines?.visible) return;
     const zoom = homeDistance / camera.position.distanceTo(controls.target);
-    const pixels = Math.min(canvas.width, canvas.height * 1.7);
+    const pixels = Math.min(canvas.width, canvas.height * 1.7) * baseRatio / renderer.getPixelRatio();
     const density = Math.min(1, Math.sqrt(310000 / Math.max(1, segmentCount)));
     ink.opacity = Math.min(1, Math.max(0.24, 0.68 * density * Math.pow(pixels / 1440, 0.65) * zoom));
   };
@@ -404,10 +502,16 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
     if (!object.isMesh) return;
     meshes.set(object, object.material);
     if (detail.shadows) {
-      object.castShadow = !omit.has(object.name) && !((detail.reflections || detail.daylight || detail.burnerStudio || detail.laundryStudio) && object.material.transparent);
+      object.castShadow = !detail.shadowExcludes?.includes(object.name) && !omit.has(object.name) && !((detail.reflections || detail.daylight || detail.burnerStudio || detail.laundryStudio || detail.shadows.skipGlass) && object.material.transparent);
       object.receiveShadow = true;
     }
   });
+  if (hallLights) {
+    const filtering = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    for (const mat of new Set(meshes.values())) {
+      if (mat.lightMap) mat.map.anisotropy = mat.lightMap.anisotropy = filtering;
+    }
+  }
   if (detail.finishMaterial) {
     const filtering = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     for (const material of new Set(meshes.values())) {
@@ -415,15 +519,15 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       detail.finishMaterial(material);
     }
   }
-  if (detail.burnerStudio || detail.laundryStudio) {
-    const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  if (detail.burnerStudio || detail.laundryStudio || detail.textureAnisotropy) {
+    const filtering = Math.min(detail.textureAnisotropy ?? 8, renderer.capabilities.getMaxAnisotropy());
     for (const mat of new Set(meshes.values())) {
       for (const tex of [mat.map, mat.normalMap, mat.roughnessMap]) {
         if (tex) tex.anisotropy = filtering;
       }
     }
   }
-  if (detail.daylight) {
+  if (detail.daylight && !detail.finishMaterial) {
     // The classroom is static. Approximate the two broad patches of warm
     // window bounce in room coordinates, before applying baked occlusion.
     const filtering = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -536,7 +640,16 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       surface.onBeforeCompile = wireShader;
       surfaces.set(key, surface);
     }
-    wireMaterials.set(mesh, surfaces.get(key));
+    // Keep the tape and its reels visible through the clear plastic cover.
+    if (mesh.name === detail.clearCase) {
+      const shell = { transparent: true, opacity: 0.26, depthWrite: false };
+      maskedClay.set(material, Object.assign(clay.clone(), shell, { side: material.side }));
+      const gray = Object.assign(surfaces.get(key).clone(), shell);
+      gray.onBeforeCompile = wireShader;
+      wireMaterials.set(mesh, gray);
+    } else {
+      wireMaterials.set(mesh, surfaces.get(key));
+    }
   }
 
   if (detail.visor) {
@@ -637,13 +750,19 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       if (mode === "wire") await (wirePromise ??= loadWire());
       const textures = mode === "texture" ? await (texturePromise ??= loadTexture(!showStatus)) : null;
       if (request !== selection) return;
+      if ((reflectionProbe || hallLights) && mode !== "texture" && !neutralStudio) {
+        const generator = new PMREMGenerator(renderer);
+        try { neutralStudio = studioMap(generator); }
+        finally { generator.dispose(); }
+      }
+      if (backdrop) scene.background = mode === "texture" ? backdrop : neutralBackground;
       if (reflectionProbe) {
         const lit = mode === "texture";
         const studio = detail.textureStudio;
-        if (!lit && !neutralStudio) {
-          const generator = new PMREMGenerator(renderer);
-          try { neutralStudio = studioMap(generator); }
-          finally { generator.dispose(); }
+        if (detail.visibleEnvironment) {
+          scene.background = lit ? reflectionProbe : neutralBackground;
+          scene.backgroundIntensity = lit ? detail.visibleEnvironment.intensity : 1;
+          scene.backgroundBlurriness = lit ? detail.visibleEnvironment.blur : 0;
         }
         scene.environment = lit ? reflectionProbe : neutralStudio;
         scene.environmentIntensity = lit ? studio.intensity : textureEnvironment;
@@ -661,6 +780,11 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
       if (detail.textureExposure) renderer.toneMappingExposure = mode === "texture" ? detail.textureExposure : defaultExposure;
       if (detail.clayEnvironment) {
         scene.environmentIntensity = mode === "clay" ? detail.clayEnvironment : textureEnvironment;
+      }
+      if (hallLights) {
+        const lit = mode === "texture";
+        scene.environment = lit ? null : neutralStudio;
+        key.visible = fill.visible = bounce.visible = !lit;
       }
       if (detail.burnerStudio) {
         const lit = mode === "texture";
@@ -714,10 +838,18 @@ export async function showModelScene(stage, viewer, detail, renderCamera, progre
           : textures?.get(original) ?? maskedClay.get(original) ?? clay;
       }
       if (wireLines) wireLines.visible = mode === "wire";
+      // WebGL lines are one device pixel. Supersample wire only for a ~13% finer stroke.
+      const ratio = mode === "wire" ? Math.min(2, baseRatio * 1.15) : baseRatio;
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
       updateModeControls(mode);
       if (!showStatus) progress.update(98);
-      renderer.render(scene, camera);
+      if (!distance) {
+        view.copy(camera);
+        pivot.copy(controls.target);
+        distance = camera.position.distanceTo(pivot);
+      }
+      renderer.render(scene, view);
       if (showStatus) progress.update(100, mode);
       return true;
     } catch {

@@ -45,7 +45,27 @@ export function setupModelingGallery() {
   });
   stage.append(...cards);
 
+  // The tallest caption sets the shared grid row, even after a font or viewport change.
+  const selection = nameLabel.closest(".modeling-selection");
+  const sizes = modelingWorks.map(work => {
+    const size = document.createElement("div");
+    size.setAttribute("aria-hidden", "true");
+    const title = document.createElement("div");
+    title.className = "modeling-title-size";
+    title.lang = "en";
+    title.textContent = work.title;
+    const copy = document.createElement("p");
+    copy.className = "modeling-description";
+    size.append(title, copy);
+    selection.append(size);
+    return copy;
+  });
+  let sizedLanguage;
   function update() {
+    if (sizedLanguage !== document.documentElement.lang) {
+      sizedLanguage = document.documentElement.lang;
+      sizes.forEach((copy, i) => { copy.textContent = modelingText(modelingWorks[i]); });
+    }
     const work = modelingWorks[current];
     for (let index = 0; index < cards.length; index++) {
       let offset = (index - current + cards.length) % cards.length;

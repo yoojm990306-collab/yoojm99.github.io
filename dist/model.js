@@ -1,17 +1,13 @@
+import { index, work, image } from "./model-entry.js?v=109";
 import { applyLanguage, localize, onLanguageChange, translate } from "./locale.js?v=stationery-pan-v1";
 import { modelingWorks, modelingText, renderModelingHours } from "./modeling-data.js?v=modeling-collection-v2";
-import { modelingDetails } from "./modeling-details.js?v=portfolio-104";
-import { modelCameras } from "./model-cameras.js?v=modeling-collection-v2";
-import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
+import { modelingDetails } from "./modeling-details.js?v=portfolio-138";
+import { modelCameras } from "./model-cameras.js?v=138";
+import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-138";
 
 applyLanguage();
 
-const requested = new URLSearchParams(location.search).get("work");
-const index = Math.max(0, modelingWorks.findIndex((entry) => entry.id === requested));
-const work = modelingWorks[index];
-const title = document.querySelector("#model-detail-title");
 const intro = document.querySelector("#model-detail-intro");
-const image = document.querySelector("#model-detail-image");
 const back = [document.querySelector("#model-back-top"), document.querySelector("#model-back-bottom")];
 const identity = document.querySelector("#model-identity");
 const previous = document.querySelector("#model-detail-prev");
@@ -19,9 +15,6 @@ const next = document.querySelector("#model-detail-next");
 const previousWork = modelingWorks[(index - 1 + modelingWorks.length) % modelingWorks.length];
 const nextWork = modelingWorks[(index + 1) % modelingWorks.length];
 
-title.textContent = work.title;
-image.src = work.image;
-image.alt = work.title;
 renderModelingHours(document.querySelector("#model-detail-hours"), work);
 document.querySelector("#model-detail-count").textContent = `${String(index + 1).padStart(2, "0")} / ${modelingWorks.length}`;
 
@@ -105,6 +98,10 @@ function refresh() {
   const lang = document.documentElement.lang;
   intro.textContent = modelingText(work, lang);
   intro.hidden = !intro.textContent;
+  if (detail?.reconstructed && !stillMode) {
+    const titles = work.id === "tape-measure" ? { ko: "3D Viewer · 재구성 미리보기", en: "3D Viewer · Reconstructed Preview", ja: "3D Viewer · 再構成プレビュー" } : { ko: "3D Viewer · 재구성", en: "3D Viewer · Reconstruction", ja: "3D Viewer · 再構成" };
+    breakdown.querySelector("#model-viewer-title").textContent = titles[lang] ?? titles.en;
+  }
   if (stillMode) {
     const fallback = {
       ko: "이 환경에서는 렌더와 와이어 이미지를 전환해 볼 수 있습니다.",

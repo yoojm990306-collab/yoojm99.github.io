@@ -1,0 +1,62 @@
+.face-study { margin-top:var(--frame-top); }
+.face-study svg { display:block; width:100%; }
+.face-study figcaption { margin-top:8px; }
+.fs-toolbar, .fs-note { display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; }
+.fs-toolbar { border-top:1px solid var(--line); padding:16px 0 20px; }
+.fs-switch { display:flex; flex-wrap:wrap; gap:6px; }
+.face-study button { font-size:.9rem; padding:10px 15px; min-height:42px; background:transparent; border:1px solid var(--line); color:var(--ink); cursor:pointer; word-break:var(--word-break); }
+.face-study button:hover { border-color:var(--accent); }
+.face-study button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:#dfbc8612; }
+.face-study b { font-family:ui-monospace,monospace; }
+.fs-switch b { margin-right:.65em; }
+.fs-motion,.fs-detail,.fs-matte { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--shot-gap); }
+.fs-motion figcaption { display:flex; align-items:center; gap:14px; }
+.fs-motion figcaption::after { content:""; height:1px; background:var(--line); flex:1; }
+.fs-note { margin-top:20px; font-size:.95rem; line-height:1.6; color:var(--muted); word-break:var(--word-break); }
+.fs-note span { flex:1; min-width:min(265px,100%); }
+.fs-lines-toggle b { display:inline-block; min-width:3em; text-align:right; }
+.fs-lines { fill:#e5b56d30; stroke:#ffdb9b; stroke-width:1.05; }
+[data-lines=false] .fs-lines { visibility:hidden; }
+.fs-detail { grid-template-columns:minmax(0,1fr) minmax(0,.86fr); gap:clamp(24px,4vw,74px); align-items:center; }
+.fs-detail .fs-lines { stroke-width:1.6; }
+.fs-compare { display:grid; gap:15px; }
+.fs-compare .fs-switch { display:grid; grid-template-columns:1fr 1fr 1.55fr; }
+.fs-compare button { padding:10px 4px; }
+.fs-compare figure { position:relative; }
+.fs-compare figcaption { position:absolute; top:0; left:0; padding:6px 10px; margin:0; font-size:.875rem; background:#090909db; }
+.fs-compare figure:last-child figcaption,.fs-matte figure:last-child figcaption { color:var(--accent); }
+.fs-stack { margin-top:clamp(26px,4vw,60px); }
+.fs-stack h4 { font-size:clamp(1.2rem,1.8vw,1.8rem); }
+.fs-stack ol { margin:24px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:var(--shot-gap); }
+.fs-stack li { position:relative; border-top:1px solid var(--accent); padding:16px 0; font-size:1rem; line-height:1.6; word-break:var(--word-break); }
+.fs-stack b { display:block; color:var(--accent); margin-bottom:6px; }
+@media(max-width:800px){
+ .fs-stack ol { grid-template-columns:repeat(2,1fr); }
+ .fs-switch { width:100%; }
+ .fs-switch button { flex:1; padding-inline:4px; }
+ .fs-detail { grid-template-columns:1fr; }
+ .fs-detail>figure { max-width:375px; margin:auto; width:100%; }
+ .fs-compare figcaption { font-size:.8rem; }
+}
+@media(max-width:620px){
+ .fs-toolbar .fs-switch b { display:block; margin-right:0; margin-bottom:3px; }
+ .fs-switch button { font-size:.85rem; }
+ .fs-motion { grid-template-columns:repeat(3,minmax(0,1fr)); margin-inline:-22px; gap:5px; }
+ .fs-motion svg { aspect-ratio: .68; object-fit:cover; }
+ .fs-motion figure { overflow:hidden; }
+ .fs-motion figure svg { width:141%; aspect-ratio:304 / 256; margin-left:-21%; }
+ .fs-motion figcaption { font-size:.8125rem; justify-content:center; }
+ .fs-motion figcaption:after { display:none; }
+ .fs-motion .fs-lines { stroke-width:1.75; }
+ .fs-matte { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .fs-matte figure:nth-child(2) { grid-column:1/-1; grid-row:2; }
+ .fs-matte figure:nth-child(2) svg { aspect-ratio:2; background:black; }
+ .fs-matte figure:nth-child(2) figcaption { text-align:center; }
+ .fs-stack ol { grid-template-columns:1fr; gap:0; }
+}
+.fs-underlay { filter:grayscale(1); }
+.fs-matte figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center; min-height:36px; }
+.fs-matte .fs-show { min-height:36px; font-size:.875rem; padding:6px 10px; }
+@media(max-width:620px) {
+ .fs-matte figure:nth-child(2) svg { aspect-ratio:1.32; }
+}

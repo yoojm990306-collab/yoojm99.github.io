@@ -4,7 +4,7 @@
 const environment = "hangar-light.hdr?v=dome-1";
 export const hangarModels = {
   robot: {
-    scene: 'gurren-lagann.glb.gz?v=frame-4', visor: true,
+    scene: 'gurren-lagann.glb.gz?v=frame-121', visor: true,
     direction: [.335, -.215, 1], textured: true, batchOrbit: true,
     nearClip: .025, orbit: {speed: .56, zoom: .85, maxPolar: .59 * Math.PI},
     finishMaterial: robotFinish, environment,

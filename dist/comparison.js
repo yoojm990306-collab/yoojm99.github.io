@@ -1,4 +1,4 @@
-import { localize, translate } from "./locale.js?v=contact-layout-v1";
+import { localize, translate } from "./locale.js?v=contact-layout-137";
 import { projects } from "./projects.js?v=compositing-review-v1";
 
 const mediaDirectory = "./assets/reel-2026-v02";

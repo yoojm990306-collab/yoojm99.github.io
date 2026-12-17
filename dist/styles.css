@@ -15,6 +15,7 @@
 }
 
 :root {
+  --project-action-width: clamp(216px, 17vw, 270px);
   color-scheme: dark;
   --background: #0b0c0c;
   --surface: #151616;
@@ -404,6 +405,12 @@ html[lang="ja"] .hero-caption p {
   transform: translateY(3.5px);
 }
 
+/* Keep the same visible gap from the last row to the next heading. */
+#main {
+  --section-gap: clamp(156px, 15.5vw, 248px);
+  --work-bottom: clamp(20px, 2.5vw, 35px);
+  --modeling-inset: clamp(40px, 5vw, 80px);
+}
 .discipline { margin-top: clamp(50px, 6vw, 86px); }
 .compositing-detail { margin-top: clamp(32px, 4vw, 65px); }
 .section-header {
@@ -468,7 +475,7 @@ html[lang="en"] .section-header > .eyebrow { display: none; }
 .selected-work {
   margin-top: 24px;
   scroll-margin-top: calc(var(--header-height) + 22px);
-  padding-block: clamp(22px, 3vw, 48px) clamp(20px, 2.5vw, 35px);
+  padding-block: clamp(22px, 3vw, 48px) var(--work-bottom);
   border-top: 0;
 }
 .selected-work:focus { outline: none; }
@@ -487,7 +494,7 @@ html[lang="en"] .section-header > .eyebrow { display: none; }
 .work-media { min-width: 0; position: relative; container-type: inline-size; }
 .work-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(215px, 27vw, 330px);
+  grid-template-columns: minmax(0, 1fr) var(--project-action-width);
   align-items: start;
   gap: 20px clamp(20px, 4vw, 56px);
   margin-top: 25px;
@@ -496,25 +503,6 @@ html[lang="en"] .section-header > .eyebrow { display: none; }
 .work-footer .work-meta > div { grid-template-columns: 4em minmax(0, 1fr); }
 html[lang="ja"] .work-footer .work-meta > div { grid-template-columns: 3em minmax(0, 1fr); }
 html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-justify: inter-character; }
-.work-footer .process-link {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 7px;
-  min-height: 88px;
-  padding: 17px 23px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--background);
-  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-}
-.work-footer .process-link:hover {
-  transform: translateY(-3px);
-  background: #f3d5a5;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
-}
-.process-link-kicker { font: 700 .6875rem/1.2 ui-monospace, "Courier New", monospace; letter-spacing: .13em; opacity: .7; }
-.process-link-title { font-size: 1.18rem; font-weight: 700; line-height: 1.2; }
 .process-link { border-color: var(--accent); color: var(--accent); }
 .tool-overview {
   --tool-column-gap: clamp(24px, 4vw, 56px);
@@ -562,7 +550,11 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .work-notes p, .modeling-notes p, .film-entry > p { line-height: 1.62; word-break: var(--word-break); }
 .work-tools { margin-bottom: 13px; color: var(--muted); font-size: .875rem; }
 
-.modeling-section { margin-top: clamp(75px, 7vw, 115px); padding-block: clamp(35px, 4vw, 60px) clamp(60px, 7vw, 110px); background: #080909; }
+.modeling-section {
+  margin-top: calc(var(--section-gap) - var(--work-bottom) - var(--modeling-inset));
+  padding-block: var(--modeling-inset);
+  background: #080909;
+}
 .modeling-intro { text-align: center; }
 .modeling-intro h2 { margin-block: 12px 18px; font-size: clamp(3.2rem, 6vw, 6rem); line-height: 1; letter-spacing: -.06em; }
 .modeling-intro > p:last-child { color: var(--muted); font-size: 1rem; line-height: 1.5; }
@@ -653,9 +645,9 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .modeling-stage.is-dragging .modeling-slide { transition-duration: 0ms; }
 .modeling-console {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px 48px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) var(--project-action-width);
+  align-items: center;
+  gap: 22px clamp(22px, 3vw, 48px);
   padding-top: 14px;
 }
 .modeling-count {
@@ -664,7 +656,16 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
   letter-spacing: .08em;
   text-align: center;
 }
-.modeling-selection h3 { margin-block: 7px 10px; font-size: clamp(2rem, 3.6vw, 3.5rem); letter-spacing: -.055em; line-height: 1.08; }
+.modeling-selection {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  border-bottom: 1px solid rgb(255 249 231 / .24);
+}
+.modeling-selection > div { grid-area: 1 / 1; overflow-wrap: anywhere; }
+.modeling-selection [aria-hidden] { visibility: hidden; pointer-events: none; user-select: none; }
+.modeling-selection h3, .modeling-title-size { margin-bottom: 8px; font-size: clamp(2rem, 3.6vw, 3.5rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.12; }
+.modeling-selection .modeling-description { max-width: none; padding-bottom: 16px; }
 .modeling-description { max-width: 60ch; color: var(--muted); line-height: 1.5; word-break: var(--word-break); }
 .modeling-hours {
   display: grid;
@@ -679,10 +680,73 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 .modeling-hours > div { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 1.25rem; }
 .modeling-hours > div:first-child { color: var(--ink); font-weight: 700; }
 .modeling-hours dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
-.modeling-open { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 215px; min-height: 70px; padding: 14px 20px; border: 1px solid var(--accent); color: var(--accent); }
-.modeling-open > span { font: .6875rem/1 ui-monospace, "Courier New", monospace; letter-spacing: .12em; }
-.modeling-open strong { font-size: 1rem; }
-.modeling-open:hover { color: var(--background); background: var(--accent); }
+.modeling-console .modeling-hours {
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  width: 100%;
+  gap: 0;
+  margin: 0;
+  font-size: clamp(.875rem, 1.12vw, 1.125rem);
+}
+.modeling-console .modeling-hours > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 400;
+}
+.modeling-console .modeling-hours > div + div {
+  padding-left: clamp(12px, 2.8vw, 48px);
+  border-left: 1px solid rgb(255 249 231 / .18);
+}
+.modeling-console .modeling-hours dd {
+  text-align: left;
+  font-size: clamp(1.6rem, 2.45vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--ink);
+  letter-spacing: -.035em;
+}
+.modeling-console .modeling-hours > div:first-child dd { color: var(--accent); font-weight: 500; }
+.project-action {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  align-content: center;
+  gap: 6px 12px;
+  min-height: 78px;
+  padding: 14px 20px;
+  background: var(--accent);
+  color: var(--background);
+  transition: background .18s ease;
+}
+.project-action > span { font: .6875rem/1 ui-monospace, "Courier New", monospace; letter-spacing: .12em; }
+.project-action strong { font-size: 1.06rem; font-weight: 600; }
+.project-action svg { grid-column: 2; grid-row: 1 / 3; }
+.project-action:is(:hover,:focus-visible) { background: var(--ink); }
+@media (max-width: 1000px) {
+  .modeling-console, .work-footer { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .project-action { min-height: 62px; grid-template-columns: auto 1fr auto; column-gap: 16px; }
+  .project-action strong { justify-self: end; }
+  .project-action svg { grid-area: 1 / 3; width: 20px; }
+}
+@media (max-width: 620px) {
+  .modeling-console .modeling-hours {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    row-gap: 16px;
+    font-size: clamp(.73rem, 2.6vw, .88rem);
+  }
+  .modeling-console .modeling-hours > div:first-child { grid-row: 1 / 3; justify-content: center; }
+  .modeling-console .modeling-hours > div + div { padding-left: 8px; }
+  .modeling-console .modeling-hours dd { font-size: 1.25rem; }
+  .modeling-console .modeling-hours > div:first-child dd { font-size: 1.6rem; }
+  .modeling-console .modeling-hours > div:nth-child(4) { grid-area: 2 / 3; }
+  .modeling-console .modeling-hours > div:nth-child(5) { grid-area: 2 / 2; }
+  .modeling-console .modeling-hours dt { overflow-wrap: anywhere; }
+  .project-action { padding-inline: 14px; column-gap: 8px; }
+  .project-action > span { font-size: .62rem; }
+  .project-action strong { font-size: 1rem; }
+}
 .model-detail-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -812,7 +876,7 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 }
 
 .film-list { border-top: 1px solid var(--line); }
-#film-art { margin-top: clamp(75px, 7vw, 115px); }
+#film-art { margin-top: calc(var(--section-gap) - var(--modeling-inset)); }
 .film-entry {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -827,7 +891,8 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
 
 .contact {
   container-type: inline-size;
-  padding-block: clamp(54px, 8vw, 120px) clamp(28px, 5vw, 80px);
+  margin-top: var(--section-gap);
+  padding-bottom: clamp(28px, 5vw, 80px);
 }
 .contact-intro {
   max-width: 60ch;
@@ -1108,8 +1173,6 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
   .selected-work { margin-top: 12px; }
   .work-intro h2 { margin-bottom: 18px; font-size: clamp(2.65rem, 12vw, 4.5rem); }
   .work-intro > p:last-child { font-size: 1rem; }
-  .work-footer { grid-template-columns: minmax(0, 1fr); }
-  .modeling-section { padding-block: 35px 65px; }
   .modeling-stage { --model-card-height: min(62vw, 290px); --model-center-height: min(47vw, 220px); height: 350px; }
   .modeling-arrow { width: 46px; height: 46px; }
   .modeling-arrow-prev { left: 10px; }
@@ -1119,8 +1182,6 @@ html[lang="ja"] .work-footer .work-meta dt { text-align-last: justify; text-just
   .modeling-slide[data-offset="-2"], .modeling-slide[data-offset="2"], .modeling-slide[data-offset="-3"], .modeling-slide[data-offset="3"] { display: none; }
   .modeling-slide[data-offset="-1"] { transform: translate(-50%, -50%) translateX(calc(-45vw + var(--drag-x))) scale(.86) rotateY(8deg); }
   .modeling-slide[data-offset="1"] { transform: translate(-50%, -50%) translateX(calc(45vw + var(--drag-x))) scale(.86) rotateY(-8deg); }
-  .modeling-console { grid-template-columns: 1fr; gap: 18px; }
-  .modeling-open { grid-row: 2; min-height: 62px; }
   .model-detail-heading { grid-template-columns: minmax(0, 1fr); }
   .model-detail-heading h1 { font-size: clamp(3rem, 13vw, 5rem); }
   .model-detail-heading .modeling-hours { margin-block-start: 0; justify-self: start; }

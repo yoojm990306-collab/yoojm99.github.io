@@ -1,4 +1,4 @@
-import { modelSizes } from "./model-sizes.js?v=portfolio-104";
+import { modelSizes } from "./model-sizes.js?v=portfolio-138";
 
 function modelURL(name) {
   return new URL("./assets/modeling/" + name, import.meta.url);
@@ -96,7 +96,7 @@ export async function startViewer(stage, viewer, detail, camera, progress) {
   if (!surface.getContext("webgl2", { alpha: true, antialias: true })) {
     throw new Error("WebGL2 unavailable");
   }
-  const engine = import("./model-viewer.js?v=portfolio-104");
+  const engine = import("./model-viewer.js?v=portfolio-138");
   const urls = [detail.scene, detail.extraScene].filter(Boolean).map(modelURL);
   const weights = urls.map(url => modelSizes[url.pathname.split("/").pop()] || 1);
   const total = weights.reduce((a, b) => a + b, 0);

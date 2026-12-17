@@ -27,3 +27,7 @@
 /* Chapter headings already have their own top padding. Leave the divider
    just below the bar, without exposing part of the previous heading. */
 #compositing-breakdown-stages > section { scroll-margin-top: 0; }
+
+/* Leave room for descenders before the first row of project information. */
+.process-page .process-heading { row-gap: clamp(28px, 2.8vw, 40px); }
+.model-detail-heading h1 { margin-block-end: clamp(32px, 3vw, 42px); }
