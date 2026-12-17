@@ -45,3 +45,15 @@
   .light-references figure + figure figcaption { padding-right: 22px; }
   .relight-wipe .hg-divider i { width: 30px; height: 30px; }
 }
+
+/* Each wipe shares a single transparent rim. The glass, actor, and light
+   differences remain on the two original plates underneath. */
+.relight-day { --rim: url("./assets/compositing-process/rim-day.webp"); }
+.relight-night { --rim: url("./assets/compositing-process/rim-night.webp"); }
+.relight-wipe .hg-wipe::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--rim) center / 100% 100% no-repeat;
+}
+.relight-night .hg-wipe::after { filter: brightness(.83); }
+.relight-wipe .hg-divider { z-index: 1; pointer-events: none; }
+.relight-wipe input { z-index: 2; }

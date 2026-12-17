@@ -115,7 +115,7 @@ function refresh() {
   }
   if (wire) wire.alt = stillMode === "texture" ? work.title : `${work.title} · ${wireAlt[lang] ?? wireAlt.en}`;
   for (const link of back) link.href = `./index.html?model=${encodeURIComponent(work.id)}&lang=${lang}#modeling`;
-  identity.href = `./index.html?lang=${lang}#about`;
+  identity.href = `./?lang=${lang}#top`;
   setNeighbor(previous, previousWork, translate("modelPrevious", "이전 작품"), lang);
   setNeighbor(next, nextWork, translate("modelNext", "다음 작품"), lang);
   document.title = `${work.title} — 3D Modeling · Ja Min Yu`;

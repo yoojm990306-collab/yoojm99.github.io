@@ -277,7 +277,7 @@ function setCurrent(id) {
 function render() {
   const lang = document.documentElement.lang;
   currentGroup = catalog(t).find(group => group.id === source.id);
-  document.querySelector(".identity").href = "./index.html?lang=" + lang + "#about";
+  document.querySelector(".identity").href = "./?lang=" + lang + "#top";
   document.querySelectorAll(".process-back").forEach(a => {
     a.textContent = t("목록으로", "一覧に戻る", "Back to archive");
     a.href = "./index.html?archive=" + currentGroup.id + "&lang=" + lang + "#film-art";

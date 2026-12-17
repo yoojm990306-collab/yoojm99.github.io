@@ -7,6 +7,11 @@
   user-select: none; object-fit: contain;
 }
 .shots .hg-wipe img + img { clip-path: inset(0 0 0 var(--cut)); }
+/* Keep the dark plate beneath the entire gate. Only the daylight image
+   is clipped, so its bright edge cannot bleed through at fractional widths. */
+.shots .day-night .hg-wipe img { object-fit: cover; }
+.day-night .hg-wipe img:first-child { clip-path: inset(-2px calc(100% - var(--cut)) -2px -2px); }
+.day-night .hg-wipe img + img { z-index: -1; clip-path: none; }
 .shots .shot-pair, .shot-strip { margin-top: var(--frame-top); }
 .shots .shot-static-view { height: auto; aspect-ratio: 1800 / 963; }
 .shots figcaption, .shot-note-line {
@@ -181,4 +186,38 @@
   .shadow-tag { font-size: .62rem; }
   .shadow-tag > span { overflow-wrap: anywhere; }
   .track-output > div { padding: 0 4px; font-size: .58rem; }
+}
+
+/* A single locked frame with an immediate grade bypass. */
+.shots .grade-study { position: relative; margin-top: var(--frame-top); }
+.grade-toggle {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0;
+  color: var(--ink); background: transparent; text-align: left; cursor: pointer;
+}
+.grade-frame { display: block; width: 100%; aspect-ratio: 16/9; background: var(--surface); }
+.grade-toggle[aria-pressed=true] :is(.grade-plate,.grade-slash) { opacity: 0; }
+.grade-action {
+  display: inline-flex; align-items: center; min-height: 48px;
+  gap: 9px; font-size: clamp(.875rem, 1.1vw, 1rem);
+}
+.grade-action svg, .grade-state { color: var(--accent); }
+.grade-toggle:hover .grade-action { color: var(--accent); }
+.grade-state { font: 700 .82rem/1 ui-monospace, monospace; letter-spacing: .055em; }
+.grade-state::after { content: "ON"; }
+.grade-toggle[aria-pressed=false] :is(svg:not(.grade-frame), .grade-state) { color: var(--muted); }
+.grade-toggle[aria-pressed=false] .grade-state::after { content: "OFF"; }
+.shots #grade-note {
+  color: var(--muted); font-size: .86rem; margin: 0;
+  pointer-events: none; line-height: 1.55;
+}
+@media (min-width: 1050px) {
+  .shots #grade-note {
+    position: absolute; right: 0; bottom: 0; max-width: calc(100% - 235px);
+    height: 48px; display: flex; align-items: center; text-align: right;
+  }
+}
+@media (max-width: 620px) {
+  .grade-frame { width: calc(100% + 54px); margin-inline: -27px; }
+  .grade-action { min-height: 44px; }
+  .shots #grade-note { font-size: .8rem; }
 }

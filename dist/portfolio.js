@@ -90,10 +90,12 @@ function selectProject(projectId) {
   workPeriod.parentElement.hidden = !project.period;
   workTools.textContent = project.tools.join(" · ");
   const hasToolOverview = Boolean(project.overviewImage);
+  const canCompare = project.comparison !== false;
   selectedWork.classList.toggle("tool-overview", hasToolOverview);
   toolFeatures.hidden = !hasToolOverview;
   toolPreview.hidden = !hasToolOverview;
-  workMedia.hidden = hasToolOverview;
+  inlineComparisonContainer.hidden = hasToolOverview || !canCompare;
+  inlineVideoFrame.hidden = hasToolOverview || canCompare;
   workFooter.hidden = hasToolOverview;
   updateSelectedWorkCopy();
   inlineVideo.pause();
@@ -105,9 +107,6 @@ function selectProject(projectId) {
     return;
   }
 
-  const canCompare = project.comparison !== false;
-  inlineComparisonContainer.hidden = !canCompare;
-  inlineVideoFrame.hidden = canCompare;
   if (canCompare) {
     inlineComparison.load(projectId);
   } else {
@@ -118,13 +117,18 @@ function selectProject(projectId) {
   }
 }
 
-// Only the five compositing shots share a player. The tool keeps its own overview.
-const shots = projectButtons.map(button => button.dataset.project)
-  .filter(id => projects[id].category === "Compositing");
+// Follow the main strip, including Custom Tool. The reel has its own video-only list.
+const workOrder = projectButtons.map(button => button.dataset.project);
 for (const arrow of workMedia.querySelectorAll("[data-work-step]")) {
   arrow.addEventListener("click", () => {
-    const index = shots.indexOf(selectedProject);
-    selectProject(shots[(index + Number(arrow.dataset.workStep) + shots.length) % shots.length]);
+    const index = workOrder.indexOf(selectedProject);
+    const next = (index + Number(arrow.dataset.workStep) + workOrder.length) % workOrder.length;
+    const changesLayout = projects[selectedProject].overviewImage || projects[workOrder[next]].overviewImage;
+    selectProject(workOrder[next]);
+    // A scrolled video can leave the shorter tool overview behind the sticky header.
+    if (changesLayout && selectedWork.getBoundingClientRect().top < document.querySelector(".site-header").offsetHeight) {
+      selectedWork.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   });
 }
 

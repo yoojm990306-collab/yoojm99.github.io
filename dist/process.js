@@ -26,10 +26,10 @@ const breakdownSection = document.querySelector("#compositing-breakdown");
 const breakdownStages = document.querySelector("#compositing-breakdown-stages");
 let updateBreakdown;
 if (projectId === "hangar") {
-  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=portfolio-104");
+  const { createHangarBreakdown } = await import("./hangar-breakdown.js?v=107");
   updateBreakdown = createHangarBreakdown(breakdownStages);
 } else if (!isTool) {
-  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=portfolio-104");
+  const { createShotBreakdown } = await import("./compositing-breakdowns.js?v=107");
   updateBreakdown = createShotBreakdown(breakdownStages, projectId);
 }
 if (updateBreakdown) document.querySelector(".shot-notes").remove();
@@ -150,7 +150,7 @@ function updateLanguage() {
     comparison?.refreshLanguage();
   }
   for (const link of backLinks) link.href = `./index.html?project=${encodeURIComponent(projectId)}&lang=${lang}#selected-work`;
-  identity.href = `./index.html?lang=${lang}#about`;
+  identity.href = `./?lang=${lang}#top`;
   document.title = `${project.title} — ${isTool ? videoCaption.textContent : stepsTitle.textContent} · Ja Min Yu`;
 }
 
@@ -160,7 +160,7 @@ onLanguageChange(updateLanguage);
 // These chapters are mounted asynchronously, after native fragment navigation.
 if (updateBreakdown && /^#(hg-[a-z-]+|wipe-lens|wipe-glass)$/.test(location.hash)) {
   const anchor = document.getElementById(location.hash.slice(1));
-  const target = location.hash === "#hg-layers" ? anchor?.closest("figure")
-    : location.hash.startsWith("#wipe-") ? anchor : anchor?.closest("section");
+  const target = anchor?.closest(".hg-feature") ??
+    (location.hash.startsWith("#wipe-") ? anchor : anchor?.closest("section"));
   requestAnimationFrame(() => target?.scrollIntoView({block: "start"}));
 }

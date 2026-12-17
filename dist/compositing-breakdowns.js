@@ -1,4 +1,4 @@
-import { shotCopy } from "./shot-copy.js?v=portfolio-104";
+import { shotCopy } from "./shot-copy.js?v=107";
 import { localize } from "./locale.js?v=contact-layout-v1";
 import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
 
@@ -236,9 +236,9 @@ function lightReferences() {
 function relightPair() {
   return `<div class="shot-strip relight-pair">
     <div><h4>${span("day")}</h4>
-      ${wipe("laundry-07.avif","laundry-08.avif","424/368","correction","lightingDetail","relight-wipe",24)}</div>
+      ${wipe("laundry-07.avif","laundry-08.avif","424/368","correction","lightingDetail","relight-wipe relight-day",24)}</div>
     <div><h4>${span("afterOutage")}</h4>
-      ${wipe("laundry-10.avif","laundry-11.avif","424/368","lightReflection","humanLight","relight-wipe",24)}</div>
+      ${wipe("laundry-10.avif","laundry-11.avif","424/368","lightReflection","humanLight","relight-wipe relight-night",24)}</div>
   </div>`;
 }
 
@@ -255,16 +255,59 @@ function mountLightReferences(root) {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 }
 
+// Corresponding frames in the no-text reel, original plate 1555 and final 1420.
+// The original actor is revealed through an inset, feathered holdout. Keep the
+// final background, fine edge hairs and column in place throughout the A/B.
+function gradeStudy() {
+  return `<figure class="grade-study">
+    <button type="button" class="grade-toggle" aria-pressed="true"
+        aria-labelledby="grade-label" aria-describedby="grade-note">
+      <svg class="grade-frame" viewBox="0 0 960 540" aria-hidden="true">
+        <defs>
+          <filter id="grade-soften" x="-5%" y="-5%" width="110%" height="110%">
+            <feGaussianBlur stdDeviation="1.65"/>
+          </filter>
+          <mask id="grade-subject" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540">
+            <path fill="white" filter="url(#grade-soften)" d="
+              M349 547 L354 493 Q343 508 328 517 C300 535 268 501 274 470
+              L280 436 278 420 288 405 288 382 298 395 308 363 319 331
+              Q318 313 347 309 L356 289 378 278 392 269 410 255
+              Q395 249 377 222 L376 243 388 274 370 268 356 250 347 272
+              322 265 Q317 244 325 222 L321 153 Q321 117 345 94
+              C354 65 373 39 410 42 C460 44 492 73 514 112
+              Q550 163 541 213 L554 238 Q605 253 620 260
+              Q635 266 642 289 C656 304 659 330 655 355
+              Q664 359 662 371 L659 381 Q675 421 666 470 L655 527
+              Q651 534 634 544 Z"/>
+          </mask>
+        </defs>
+        <image href="${folder}final.webp?v=105" width="960" height="540"/>
+        <image class="grade-plate" href="${folder}street.webp?v=105" width="960" height="540" mask="url(#grade-subject)"/>
+      </svg>
+      <span class="grade-action">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/><circle cx="12" cy="12" r="3"/>
+          <path class="grade-slash" d="M3 3L21 21"/>
+        </svg>
+        <span id="grade-label" data-shot="subjectGrade"></span>
+        <span class="grade-state" aria-hidden="true"></span>
+      </span>
+    </button>
+    <figcaption id="grade-note" data-shot="gradeNote"></figcaption>
+  </figure>`;
+}
+
 function processLoop(file) {
+  const version = file === "spline" ? "106" : "104";
   return `<video class="hg-loop" muted playsinline loop preload="metadata" tabindex="0" role="button"
     aria-keyshortcuts="Space Enter" width="1280" height="720"
-    poster="${folder}${file}.webp?v=104" src="${folder}${file}.mp4?v=104"></video>`;
+    poster="${folder}${file}.webp?v=104" src="${folder}${file}.mp4?v=${version}"></video>`;
 }
 
 const chapters = {
   laundromat: () =>
     chapter(1, "model", "3D Modeling", '<div data-laundry></div>') +
-    chapter(2, "night", "Day for Night", wipe("day","outage","16/9") + lightReferences()) +
+    chapter(2, "night", "Day for Night", wipe("day","outage","16/9","day","outage","day-night") + lightReferences()) +
     chapter(3, "relight", "Character Relighting", relightPair()),
   cleanup: () =>
     chapter(1, "tracking", "Segmented Tracking", trackingFlow()) +
@@ -274,7 +317,7 @@ const chapters = {
     chapter(2, "beauty", "Facial Patch & Beauty Retouch", processLoop("beauty") + strip(["neck","skin","lines","contour"], "shot-beauty")),
   roto: () =>
     chapter(1, "roto", "Rotoscoping", processLoop("spline")) +
-    chapter(2, "color", "Color Matching", wipe("street","final","16/9","source","replaced"))
+    chapter(2, "color", "Color Matching", gradeStudy())
 };
 
 function showStill(viewer, stage) {
@@ -335,6 +378,10 @@ export function createShotBreakdown(root, id) {
   root.innerHTML = chapters[id]();
   const slot = root.querySelector("[data-laundry]");
   if (slot) { mountLaundry(slot); mountLightReferences(root); }
+  const grade = root.querySelector(".grade-toggle");
+  grade?.addEventListener("click", () => {
+    grade.setAttribute("aria-pressed", String(grade.getAttribute("aria-pressed") !== "true"));
+  });
   const sliders = root.querySelectorAll("[data-compare]");
   for (const input of sliders) {
     input.addEventListener("input", () => input.parentElement.style.setProperty("--cut", input.value+"%"));

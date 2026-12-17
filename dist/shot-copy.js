@@ -122,16 +122,21 @@ export const shotCopy = {
   ],
   color: ["인물과 배경의 색감 조정", "人物と背景の色合わせ", "Matching the subject to the background"],
   colorA: [
-    "새 배경의 빛에 맞춰 인물의 색온도를 조절하고 밝기와 채도를 조금 높였습니다. 얼굴과 옷에 남아 있는 명암을 살려 인물이 같은 공간에서 촬영된 것처럼 보이도록 했습니다.",
-    "新しい背景の光に合わせて人物の色温度を調整し、明るさと彩度を少し上げました。顔や服の陰影を残し、同じ空間で撮影したように見えるよう仕上げました。",
-    "I adjusted the subject’s color temperature and lifted her brightness and saturation slightly to match the light in the new background. I preserved the shading on her face and clothes so she felt present in the scene."
+    "새 배경의 빛에 맞춰 Grade로 인물의 밝기를 올리고 ColorCorrect로 채도를 살짝 높였습니다. 얼굴의 명암과 흰 셔츠의 주름이 자연스럽게 남도록 보정했습니다.",
+    "新しい背景の光に合わせて、Gradeで人物を明るくし、ColorCorrectで彩度を少し上げました。顔の陰影や白いシャツのしわが自然に残るように調整しました。",
+    "I used Grade to brighten the subject and ColorCorrect to raise the saturation slightly. I matched the light in the new background while keeping the shadows on her face and the folds in her white shirt."
   ],
   colorB: [
     "머리카락과 함께 남긴 기둥은 HueCorrect로 안쪽의 붉은 기를 줄이고 Grade로 바깥쪽을 어둡게 했습니다. 배경의 초점과 그레인도 원본에 맞춰 머리카락 경계가 자연스럽게 이어지도록 했습니다.",
     "髪と一緒に残した柱は、内側の赤みをHueCorrectで抑え、外側をGradeで暗くしました。背景のピントとグレインも元映像に合わせ、髪の輪郭を背景になじませました。",
     "On the retained strip of column, I reduced the red cast along the inner edge with HueCorrect and darkened the outer edge with Grade. I matched the background’s defocus and grain to the plate to blend the hairline into the shot."
   ],
-  replaced: ["배경 교체 및 색 보정 후", "背景差し替え・色調整後", "New background and final grade"],
+  subjectGrade: ["인물 색보정", "人物の色補正", "Subject grade"],
+  gradeNote: [
+    "최종 배경 위에서 원본 인물과 보정한 인물을 비교합니다.",
+    "背景を固定し、人物の色補正前と補正後を比較できます。",
+    "Toggle the subject’s grade to compare the original and corrected plate against the same background."
+  ],
   compare: ["비교", "比較", "Compare"],
   beautyplay: ["얼굴 보정 과정 재생", "顔のレタッチ工程を再生", "Play the retouch breakdown"],
   beautypause: ["얼굴 보정 과정 일시 정지", "顔のレタッチ工程を一時停止", "Pause the retouch breakdown"],

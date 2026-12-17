@@ -1,5 +1,5 @@
 import { hangarModels } from "./hangar-models.js?v=studio-98";
-import { hangarCopy } from "./hangar-copy.js?v=reflection-103";
+import { hangarCopy } from "./hangar-copy.js?v=layers-105";
 import { localize, translate } from "./locale.js?v=contact-layout-v1";
 import { createSceneProgress, startViewer, whenApproaching } from "./scene-loader.js?v=portfolio-104";
 
@@ -34,7 +34,7 @@ function comparison(id) {
   </div>`;
 }
 
-// This is a compact source preview, not another frame from the final shot.
+// The layer preview is independent of the final-shot wipe.
 // The clips are represented by keyed stills (1.00s and 1.71s); placements
 // follow Transform1/2 and the shared Transform4 in the compositing script.
 function reflectionLayers() {
@@ -43,11 +43,13 @@ function reflectionLayers() {
     ["left", "window-left", -244, 468, 990, 557],
     ["desk", "window-desk", 910, 498, 921, 492]
   ];
-  return `<figure class="hg-mask hg-sources">
+  return `<figure class="hg-feature">
     <figcaption>
       <h4 lang="en" id="hg-layers">Reflection Layers</h4>
-      <p data-hcopy="sources"></p>
-      <p class="hg-source-note" data-hcopy="sourcePreview"></p>
+      <div>
+        <p data-hcopy="sources"></p>
+        <p class="hg-source-note" data-hcopy="sourcePreview"></p>
+      </div>
     </figcaption>
     <div class="hg-source-stack">
       <svg class="hg-source-preview" viewBox="0 0 1920 1080" role="img" id="hg-source-preview">
@@ -167,9 +169,9 @@ export function createHangarBreakdown(root) {
     <section aria-labelledby="hg-aov">${chapter("02","AOV Compositing","aov")}
       <video class="hg-loop" muted autoplay loop playsinline preload="metadata" width="1920" height="1080"
         tabindex="0" aria-keyshortcuts="Space Enter" poster="${assets}aov-poster.webp" src="${assets}aov.mp4"></video>
-      <figure class="hg-lens-pair">
+      <figure class="hg-feature">
+        <figcaption><h4 lang="en" id="hg-lens">Lens Effect</h4><p data-hcopy="lensDetail"></p></figcaption>
         ${comparison("lens")}
-        <figcaption><h4 lang="en">Lens Effect</h4><p data-hcopy="lensDetail"></p></figcaption>
       </figure>
     </section>
     <section aria-labelledby="hg-glass">${chapter("03","Glass Reflection","glass")}
